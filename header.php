@@ -1,0 +1,423 @@
+<?php
+require('test.php');
+if(isset($_COOKIE['final'])){
+    $total_final = $_COOKIE['final'];
+    $total_price = $_COOKIE['price'];
+    $total_takhfif = $_COOKIE['takhfif'];
+
+}
+$ok=false;
+?>
+    <header class="header">
+        <!-- Desktop -->
+        <div class="container mt-5 hidden flex-col gap-y-6 lg:flex">
+            <!-- TOPBAR -->
+            <div class="flex-between">
+                <!-- Search Box -->
+                <div class="relative z-20">
+                    <!-- INPUT -->
+                    <div
+                        class="search-btn-open flex gap-x-2 app-border bg-gray-50 dark:bg-gray-700 p-1 rounded-full cursor-pointer ring-blue-400 w-84 transition-all">
+                        <svg class="size-6 p-1.5 flex-center text-gray-100 bg-blue-600 rounded-full w-9 h-9">
+                            <use href="#search" />
+                        </svg>
+                        <input placeholder="جستجو در فروشگاه..." type="text" oninput="sendForSearch()" id="searchInput">
+                    </div>
+                    <!-- Search Modal -->
+                    <div class="search-modal space-y-4">
+                        <!-- Result -->
+                        <div>
+                            <span class="flex items-center text-sm gap-x-1 text-gray-600 dark:text-gray-200">
+                                <p>نتیجه جستجو : <span class="font-DanaMedium text-blue-400" id="searchInputResult"></span></p>
+                            </span>
+                            <ul id="searchResults"
+                                class="pt-4 text-gray-500 dark:text-gray-300 flex flex-col gap-y-4 child:flex-between child:cursor-pointer">
+                                
+                            </ul>
+                        </div>
+                        <!-- Trend -->
+                        <div class="pt-4">
+                            <span class="flex items-center gap-x-1 text-sm text-gray-500 dark:text-gray-200">
+                                <svg class="size-4">
+                                    <use href="#fire" />
+                                </svg>
+                                <p>جستجو های پرطرفدار :</p>
+                            </span>
+                            <ul class="w-full flex items-center gap-1.5 mt-3 child:search-modal-list-item">
+                                <li>
+                                    <a href="shop.php?type=POD SYSTEM">#پاد</a>
+                                </li>
+                                <li>
+                                    <a href="shop.php?type=VAPE">#ویپ</a>
+                                </li>
+                                <li>
+                                    <a href="shop.php?type=NIC SALT">#سالت</a>
+                                </li>
+                                <li>
+                                    <a href="shop.php?type=juice">#جویس</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <!-- Logo -->
+                <a href="index.php" class="flex flex-col text-center ml-20">
+                    <span class="font-MorabbaMedium text-4xl flex items-center">
+                        <span class="text-blue-500">امیر</span> اکسسوری
+                    </span>
+                    <p class="font-DanaMedium text-gray-400">PodSystem Store</p>
+                </a>
+                <!--  Action -->
+                <div class="flex items-center gap-x-3">
+                    <!-- LOGIN -->
+                    <button class="hidden flex-center py-2 px-4  app-border rounded-full app-hover">
+                        <a href="#" class="flex items-center gap-x-2">
+                            <p>ورود | ثبت‌ نام</p>
+                            <svg class="size-5">
+                                <use href="#arrow-left-end" />
+                            </svg>
+                        </a>
+                    </button>
+                    <!-- Account Btn -->
+                    <button class="group relative flex-center py-2 px-4 app-border rounded-full app-hover delay-75" id="accountButton"></button>
+                    <button class="toggle-theme flex-center p-2 app-border rounded-full app-hover" id="sunButton"></button>
+                    <button class="flex-center p-2 bg-blue-600 text-gray-100 rounded-full open-cart relative" id="shopButton"></button>
+                    <div class="cart " id="cartMain">
+                        <?php
+                        if(isset($_COOKIE['phonenumber'])){
+                            $namefull = $_COOKIE['namefull'];
+                            $user_id = $_COOKIE['id'];
+                        $sql1 = mysqli_query($db,"SELECT * FROM sabad WHERE user_id=$user_id");
+                        $i = 0;
+                        while($row=mysqli_fetch_assoc($sql1)){
+                            $i = $i + 1;
+                        }
+                        echo '
+                        <div
+                            class="flex items-center justify-between pb-2 border-b-2 border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-300">
+                            <h2 class="font-DanaMedium text-lg">سبد خرید <span class="text-sm text-gray-400 font-Dana">
+                                    ('.$i.'
+                                    مورد)</span></h2>
+                            <svg class="size-5 cursor-pointer close-cart mb-.5">
+                                <use href="#x-mark" />
+                            </svg>
+                        </div>
+                        ';
+                        }else{
+                            echo '
+                            <div
+                            class="flex items-center justify-between pb-2 border-b-2 border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-300">
+                            <h2 class="font-DanaMedium text-lg">سبد خرید <span class="text-sm text-gray-400 font-Dana">
+                                    (0
+                                    مورد)</span></h2>
+                            <svg class="size-5 cursor-pointer close-cart mb-.5">
+                                <use href="#x-mark" />
+                            </svg>
+                        </div>
+                            ';
+                        }
+                        ?>
+                        
+                        <div class="flex flex-col divide-y-2 divide-gray-200 dark:divide-gray-600 my-4" id="products">
+
+                        </div>
+                        <div
+                            class="w-[90%] fixed bottom-2 flex items-center justify-between border-t-2 border-gray-200 dark:border-gray-600 pt-4" id="footer">
+                        </div>
+                    <!-- Toggle theme -->
+                    
+                    </div>
+                </div>
+            </div>
+            <!-- NAVBAR -->
+            <div class="relative flex-between h-16 bg-gray-900 dark:bg-gray-800 rounded-full text-gray-200 px-10">
+                <!-- MENU -->
+                <ul class="flex items-center gap-x-8">
+                    <li class="menu-item">
+                        <a href="index.php" class="menu-item_link">
+                            صفحه اصلی
+                        </a>
+                    </li>
+                    <!-- MENU ITEM --- Mega Menu -->
+                    <li class="menu-item megamenu-link">
+                        <a href="" class="menu-item_link flex items-center justify-center gap-x-1">
+                            دسته بندی ها
+                            <svg class="size-4">
+                                <use href="#chevron" />
+                            </svg>
+                        </a>
+                        <div
+                            class="megamenu">
+                            <!-- RIGHT MENU -->
+                            <ul class="megamenu_category">
+                                <li class="megamenu_category-item active">
+
+                                    <a href="">Podsystem | پاد سیستم</a>
+                                </li>
+                                <li class="megamenu_category-item ">
+
+                                    <a href="">Vape | ویپ</a>
+                                </li>
+                                <li class="megamenu_category-item ">
+
+                                    <a href=""> JUICE | جویس </a>
+                                </li>
+                                <li class="megamenu_category-item ">
+
+                                    <a href=""> NIC SALT | سالت نیکوتین </a>
+                                </li>
+                                <li class="megamenu_category-item ">
+
+                                    <a href=""> کویل و لوازم جانبی ویپ </a>
+                                </li>
+                            </ul>
+
+                            <div class="megamenu_left">
+                               <a href="shop.php" class="text-blue-400 flex items-center gap-x-0.5 text-sm mb-4">
+                                مشاهده همه
+                                <svg class="size-4 rotate-90">
+                                    <use href="#chevron" />
+                                </svg>
+                               </a>
+                                <ul class="megamenu_left-item active">
+                                   <div class="megamenu_left-menu">
+                                    <h2 class="megamenu_left-title">برندهای مختلف :</h2>
+                                    <li>
+                                        <a href="shop.php?type=podyekbar">پاد های یکبار مصرف</a>
+                                    </li>
+                                    <li>
+                                        <a href="shop.php?type=POD SYSTEM&brand=UWELL">پاد یوول UWELL</a>
+                                    </li>
+                                    <li>
+                                        <a href="shop.php?type=POD SYSTEM&brand=Geek Vape"> پاد گیک ویپ Geek Vape</a>
+                                    </li>
+                                    
+                                    </div>
+                                    <div class="megamenu_left-menu">
+                                    <li>
+                                        <a href="shop.php?type=POD SYSTEM&brand=VooPoo">پاد ووپو VooPoo</a>
+                                    </li>
+                                    <li>
+                                        <a href="shop.php?type=POD SYSTEM&brand=Vaparesso"> پاد ویپورسو Vaporesso</a>
+                                    </li>
+                                    <li>
+                                        <a href="shop.php?type=POD SYSTEM&brand=Lost Vape">پاد لاست ویپ Lost Vape</a>
+                                    </li>
+                                   </div>
+
+                                   <div class="megamenu_left-menu">
+                                    <li>
+                                        <a href="shop.php?type=POD SYSTEM&brand=Aspire"> پاد اسپایر Aspire</a>
+                                    </li>
+                                    <li>
+                                        <a href="shop.php?type=POD SYSTEM&brand=SMOKE"> پاد اسموک SMOKE</a>
+                                    </li>
+                                    <li>
+                                        <a href="shop.php?type=POD SYSTEM&brand=HOTCIG"> پاد هاتسیگ HOTCIG</a>
+                                    </li>
+                                   </div>
+                                   
+                                </ul>
+                                <ul class="megamenu_left-item ">
+                                    <div class="megamenu_left-menu">
+                                        <h2 class="megamenu_left-title">برندهای مختلف :</h2>
+                                        <li><a href="shop.php?type=VAPE&brand=Vaporesso"> ویپورسو Vaporesso</a></li>
+                                        <li><a href="shop.php?type=VAPE&brand=GeekVape"> گیک ویپ GeekVape </a></li>
+                                        <li><a href="shop.php?type=VAPE&brand=SMOKE"> اسموک SMOKE </a></li>
+                                    </div>
+                                    <div class=megamenu_left-menu>
+                                        <li><a href="shop.php?type=VAPE&brand=Vaporesso"> لاست ویپ Lost Vape</a></li>
+                                        <li><a href="shop.php?type=VAPE&brand=Aspire"> اسپایر Aspire</a></li>
+                                    </div>
+                                    <div class=megamenu_left-menu>
+                                        <li><a href="shop.php?type=VAPE&brand=VGOD"> وی گاد VGOD</a></li>
+                                        <li><a href="shop.php?type=VAPE&brand=VooPoo"> ووپو VooPoo</a></li>
+                                    </div>
+                                </ul>
+                                <ul class="megamenu_left-item">
+                                    <div class="megamenu_left-menu">
+                                        <h2 class="megamenu_left-title">برندهای مختلف :</h2>
+                                        <li><a href="shop.php?type=VAPE&brand=NASTY"> نستی NASTY </a></li>
+                                        <li><a href="shop.php?type=juice&brand=VGOD"> وی گاد VGOD</a></li>
+                                        <li><a href="shop.php?type=juice&brand=Dr Vapes">دکتر ویپز Dr Vapes</a></li>
+                                        <li><a href="shop.php?type=juice&brand=Roll Upz">رول آپز Roll Upz</a></li>
+                                        <li><a href="shop.php?type=juice&brand=Pod Juice">پاد جویس Pod Juice</a></li>
+                                    </div>
+                                    <div class="megamenu_left-menu" >
+                                        <li><a href="shop.php?type=juice&brand=Ripe Vapes">رایپ ویپز Ripe Vapes</a></li>
+                                        <li><a href="shop.php?type=juice&brand=BLVK">بی ال وی کی BLVK</a></li>
+                                        <li><a href="shop.php?type=juice&brand=Sams Vape">سامز ویپ Sams Vape</a></li>
+                                        <li><a href="shop.php?type=juice&brand=Vape Distirllry">ویپ دیستلری Vape Distillry</a></li>
+                                        <li><a href="shop.php?type=juice&brand=CloundNurdz">کلود نوردز CloudNurdz</a></li>
+                                        <li><a href="shop.php?type=juice&brand=Gold Leaf">گلد لیف Gold Leaf</a></li>
+                                    </div>
+                                    <div class="megamenu_left-menu" >
+                                        <li><a href="shop.php?type=juice&brand=NAKED">نیکد NAKED</a></li>
+                                        <li><a href="shop.php?type=juice&brand=Ruthless">روتلس Ruthless</a></li>
+                                        <li><a href="shop.php?type=juice&brand=Vapetasia"> ویپتازیا Vapetasia</a></li>
+                                        <li><a href="shop.php?type=juice&brand=BAZOOKA"> بازوکا BAZOOKA</a></li>
+                                        <li><a href="shop.php?type=juice&brand=MONSTER"> مانستر MONSTER</a></li>
+                                        <li><a href="shop.php?type=juice&brand=Glasvapor"> گلس ویپ Glasvapor</a></li>
+                                        <li><a href="shop.php?type=juice&brand=Dinner Lady"> Dinner Lady جویس دینرلیدی</a></li>
+                                    </div>
+                                    
+                                </ul>
+                                <ul class="megamenu_left-item">
+                                    <div class="megamenu_left-menu">
+                                        <h2 class="megamenu_left-title">برندهای مختلف :</h2>
+                                        <li><a href="shop.php?type=NIC SALT&brand=Dr vapes saltnic">  سالت دکتر ویپ Dr vapes saltnic </a></li>
+                                        <li><a href="shop.php?type=NIC SALT&brand=POD SALT">  پاد سالت POD SALT </a></li>
+                                        <li><a href="shop.php?type=NIC SALT&brand=VGOD Saltic">  سالت ویگاد VGOD Saltnic </a></li>
+                                        <li><a href="shop.php?type=NIC SALT&brand=Ripe Vapes Saltnic">  رایپ ویپز سالت Ripe Vapes Saltnic </a></li>
+                                    </div>
+                                    <div class="megamenu_left-menu" >
+                                        <li><a href="shop.php?type=NIC SALT&brand=Nasty Saltnic">  نستی سالت Nasty Saltnic </a></li>
+                                        <li><a href="shop.php?type=NIC SALT&brand=BLVK Saltnic">  بی ال وی کی سالت BLVK Saltnic </a></li>
+                                        <li><a href="shop.php?type=NIC SALT&brand=Beyond">  Beyond بیوند </a></li>
+                                        <li><a href="shop.php?type=NIC SALT&brand=Vapetasia">  ویپتازیا سالت Vapetasia </a></li>
+                                    </div>
+                                    <div class="megamenu_left-menu" >
+                                        <li><a href="shop.php?type=NIC SALT&brand=French Dude">  فرنچ دود سالت French Dude </a></li>
+                                        <li><a href="shop.php?type=NIC SALT&brand=Gold Leaf Saltnic">  گلدلیف سالت Gold Leaf Saltnic </a></li>
+                                        <li><a href="shop.php?type=NIC SALT&brand=Naked Saltnic">  نیکد سالت Naked Saltnic </a></li>
+                                        <li><a href="shop.php?type=NIC SALT&brand=Dinner Lady">  Dinner Lady سالت </a></li>
+                                    </div>
+                                </ul>
+                                <ul class="megamenu_left-item">
+                                    <div class="megamenu_left-menu">
+                                        <h2 class="megamenu_left-title"> کویل ها </h2>
+                                        <li><a href="shop.php"> مشاهده همه کویل ها </a></li>
+                                        <li><a href="shop.php"> کویل ویپرسو </a></li>
+                                        <li><a href="shop.php"> کویل ویگاد </a></li>
+                                        <li><a href="shop.php"> کویل اسموک </a></li>
+                                        <li><a href="shop.php"> کویل اسپایر </a></li>
+                                        <li><a href="shop.php"> کویل لاست ویپ LOST VAPE </a></li>
+                                        <li><a href="shop.php"> کویل یوول </a></li>
+                                        <li><a href="shop.php"> کویل گیک ویپ GEEK VAPE </a></li>
+                                        <li><a href="shop.php"> اس ایکس مینی sx mini</a></li>
+                                        <li><a href="shop.php"> کارتریج هاتسیگ </a></li>
+                                        <li><a href="shop.php"> کویل وپو </a></li>
+                                        <li><a href="shop.php"> ویگاد VGOD </a></li>
+                                    </div>
+                                    <div class="megamenu_left-menu" >
+                                        <h2 class="megamenu_left-title"> باتری  </h2>
+                                        <li><a href="shop.php"> مشاهده همه باتری ها </a></li> 
+                                        <li><a href="shop.php"> باتری 18650 </a></li> 
+                                        <li><a href="shop.php"> باتری 21700 </a></li> 
+                                    </div>
+                                    <div class="megamenu_left-menu" >
+                                        <h2 class="megamenu_left-title"> لوازم جانبی </h2>
+                                        <li><a href="shop.php"> کارتریج </a></li> 
+                                        <li><a href="shop.php"> کیف ابزار </a></li> 
+                                        <li><a href="shop.php"> کویل دست ساز Handcraft coil </a></li> 
+                                        <li><a href="shop.php"> کوتون Cotton </a></li> 
+                                        <li><a href="shop.php"> شیشه اتمایزر Tank Glass </a></li> 
+                                        <li><a href="shop.php"> اتومایزر </a></li> 
+                                        <li><a href="shop.php"> پاد یکبار مصرف </a></li> 
+                                        <li><a href="shop.php"> ایکاس IQOS </a></li> 
+                                    </div>
+                                </ul>
+                            </div>
+                        </div>
+                    </li>
+
+                    
+                    <li class="menu-item">
+                        <a href="articles.php" class="menu-item_link">
+                            وبلاگ
+                        </a>
+                    </li>
+                    <!-- MENU ITEM --- Solid submenu -->
+                    <li class="menu-item group">
+                        <a class="menu-item_link cursor-pointer">
+                            منوی ساده
+                            <svg class="size-4 group-hover:rotate-180 duration-300">
+                                <use href="#chevron" />
+                            </svg>
+                        </a>
+                        <ul class="solid-menu">
+                            <li>
+                                <a href="aboute-us.php">درباره ما</a>
+                            </li>
+                            <li>
+                                <a href="questions.php">سوالات متداول</a>
+                            </li>
+                            <li>
+                                <a href="contact-us.php">تماس با ما</a>
+                            </li>
+                            
+                                <?php 
+                                if(isset($_COOKIE['phonenumber'])){
+                                echo '
+                                <li>
+                                <a href="shopping-cart.php?final='.$total_final.'&price='.$total_price.'&takhfif='.$total_takhfif.'">سبد خرید</a>  
+                                </li>                              
+                                ';
+                                }
+                                ?>
+                            
+                        </ul>
+                    </li>
+                </ul>
+                <!-- Addres -->
+                
+            </div>
+        </div>
+        <script>
+            shopMain()
+            function shopMain(){
+              var xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function() {
+            if (this.readyState == 4 && this.status == 200) {
+                let data = JSON.parse(this.responseText);
+                let login = data.login;
+                document.getElementById('accountButton').innerHTML=data.val1;
+                document.getElementById('sunButton').innerHTML=data.val2;
+                document.getElementById('shopButton').innerHTML=data.val3;
+                document.getElementById('products').innerHTML=data.val4;
+                document.getElementById('footer').innerHTML=data.val5;
+            }
+        };
+            xmlhttp.open("GET", "ajax.php?shop-menu=1", true);
+            xmlhttp.send();
+        }  
+            function increase(id,tedad){
+                let timeout = null;
+                tedad = parseInt(tedad || 0) + 1;
+                sendToServer(id,tedad);
+                shopMain();
+            }
+            function decrease(id,tedad){
+                let timeout = null;
+                tedad = parseInt(tedad || 0) - 1;
+                sendToServer(id,tedad);  
+                shopMain();
+            }
+            function sendToServer(id,tedad){
+
+
+            var xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function() {
+            if (this.readyState == 4 && this.status == 200) {
+                console.log(this.responseText);
+                let ok = this.responseText;
+            }
+        };
+            xmlhttp.open("GET", "ajax.php?product_id=" + id + "&tedad=" + tedad, true);
+            xmlhttp.send();
+        }
+            function sendForSearch(){
+                var searchInput = document.getElementById('searchInput').value;
+                document.getElementById('searchInputResult').innerHTML=searchInput;
+                var xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function() {
+            if (this.readyState == 4 && this.status == 200) {
+                console.log(this.responseText);
+                let ok = this.responseText;
+                document.getElementById('searchResults').innerHTML = ok ; 
+            }
+            };
+            xmlhttp.open("GET", "ajax.php?searchInput=" + searchInput , true);
+            xmlhttp.send();
+            }
+        </script>

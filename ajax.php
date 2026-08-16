@@ -25,6 +25,9 @@ if(isset($_GET['searchInput'])){
         case 'vape_products';
             $type = 'VAPE';
             break;
+        case 'IQOS';
+            $table = 'iqos_products';
+            break;
         case 'juice_products';
             $type = 'juice';
             break;
@@ -74,6 +77,9 @@ if(isset($_GET['searchInputMobile'])){
             break;
         case 'vape_products';
             $type = 'VAPE';
+            break;
+        case 'IQOS';
+            $table = 'iqos_products';
             break;
         case 'juice_products';
             $type = 'juice';

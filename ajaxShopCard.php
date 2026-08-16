@@ -239,6 +239,9 @@ if(isset($_GET['type']) && isset($_GET['brand'])){
     case 'VAPE';
         $table = 'vape_products';
         break;
+    case 'IQOS';
+        $table = 'iqos_products';
+        break;
     case 'juice';
         $table = 'juice_products';
         break;
@@ -252,6 +255,7 @@ if(isset($_GET['type']) && isset($_GET['brand'])){
     $allowed_tables = [
     'pods_products',
     'vape_products',
+    'iqos_products',
     'salt_products',
     'juice_products',
     'podmod_products',

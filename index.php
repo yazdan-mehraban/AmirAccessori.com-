@@ -123,6 +123,14 @@
                         Vape 
                     </p>
                 </a>
+                <a href="shop.php?type=IQOS" class="group flex">
+                    <img src="./images/category/iqos11.png"
+                        class="w-[100px] h-[100px] lg:w-[120px] lg:h-[120px] object-cover group-hover:grayscale group-hover:opacity-90 duration-300"
+                        alt="category1" />
+                    <p class="pt-1 text-sm lg:text-lg line-clamp-1">
+                        Iqos  | سیگار الکترونیک 
+                    </p>
+                </a>
                 <a href="shop.php?type=juice" class="group flex">
                     <img src="./images/category/10.png"
                         class="w-[100px] h-[100px] lg:w-[120px] lg:h-[120px] object-cover group-hover:grayscale group-hover:opacity-90 duration-300"
@@ -148,6 +156,7 @@
                     </p>
 
                 </a>
+                
              
             </div>
         </section>

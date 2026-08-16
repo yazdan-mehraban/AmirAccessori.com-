@@ -16,6 +16,9 @@ if(isset($_GET['product_id'])){
         case 'VAPE';
             $table = 'vape_products';
             break;
+        case 'IQOS';
+            $table = 'iqos_products';
+            break;
         case 'juice';
             $table = 'juice_products';
             break;

@@ -18,6 +18,9 @@ switch($type){
     case 'VAPE';
         $dul = 'vape_products';
         break;
+    case 'IQOS';
+        $table = 'iqos_products';
+        break;
     case 'juice';
         $dul = 'juice_products';
         break;
@@ -33,6 +36,7 @@ switch($type){
 $allowed_tables = [
     'pods_products',
     'vape_products',
+    'iqos_products',
     'salt_products',
     'juice_products',
     'podmod_products',

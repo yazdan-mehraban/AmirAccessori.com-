@@ -19,7 +19,7 @@ switch($type){
         $dul = 'vape_products';
         break;
     case 'IQOS';
-        $table = 'iqos_products';
+        $dul = 'iqos_products';
         break;
     case 'juice';
         $dul = 'juice_products';
@@ -249,7 +249,7 @@ $model = $mahsul['model'];
                         </div>
                         <!-- COLOR -->
                         ';
-                        if($dul=='pod_products' || 'vape_products'){
+                        if($dul=='pods_products' || $dul=='vape_products'){
                             
                             echo '
                         <!-- Features Box  -->
@@ -272,7 +272,7 @@ $model = $mahsul['model'];
                             </div>
                         </div>
                         ';
-                        }else{
+                        }elseif($dul=='salt_products' || $dul=='juic_product'){
                             echo '
                         <!-- Features Box  -->
                         <div class="w-full flex flex-col gap-y-4">

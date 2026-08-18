@@ -90,6 +90,9 @@ if(isset($_GET['searchInputMobile'])){
         case 'salt_products';
             $type = 'NIC SALT';
             break;
+        case 'COIL';
+            $table = 'coil_products';
+            break;
 }
         while($results=mysqli_fetch_assoc($searchSQL)){
             $product_id=$results['id'];

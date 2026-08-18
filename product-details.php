@@ -30,6 +30,9 @@ switch($type){
     case 'NIC SALT';
         $dul = 'salt_products';
         break;
+    case 'COIL';
+        $dul = 'coil_products';
+        break;
 }
 
 // لیست جدول‌های مجاز
@@ -37,6 +40,7 @@ $allowed_tables = [
     'pods_products',
     'vape_products',
     'iqos_products',
+    'coil_products',
     'salt_products',
     'juice_products',
     'podmod_products',

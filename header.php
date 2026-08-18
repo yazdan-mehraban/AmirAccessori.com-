@@ -160,6 +160,10 @@ $ok=false;
                                 </li>
                                 <li class="megamenu_category-item ">
 
+                                    <a href=""> سیگار الکترونیک | e-cigaretts </a>
+                                </li>
+                                <li class="megamenu_category-item ">
+
                                     <a href=""> JUICE | جویس </a>
                                 </li>
                                 <li class="megamenu_category-item ">
@@ -234,10 +238,26 @@ $ok=false;
                                         <li><a href="shop.php?type=VAPE&brand=VooPoo"> ووپو VooPoo</a></li>
                                     </div>
                                 </ul>
+                                <ul class="megamenu_left-item ">
+                                    <div class="megamenu_left-menu">
+                                        <h2 class="megamenu_left-title">برندهای مختلف :</h2>
+                                        <li><a href="shop.php?type=IQOS&brand=Iqos">Iqos | آیکاس</a></li>
+                                        <li><a href="shop.php?type=IQOS&brand=Trigger"> تریگر Trigger </a></li>
+                                        <li><a href="shop.php?type=IQOS&brand=IROD"> آیرود IROD </a></li>
+                                    </div>
+                                    <div class=megamenu_left-menu>
+                                        <li><a href="shop.php?type=IQOS&brand=CTOM"> CTOM </a></li>
+                                        <li><a href="shop.php?type=IQOS&brand=GeekVape"> گیک ویپ GeekVape</a></li>
+                                    </div>
+                                    <div class=megamenu_left-menu>
+                                        <li><a href="shop.php?type=IQOS&brand=Heets">  هیتس Heets</a></li>
+                                        <li><a href="shop.php?type=IQOS&brand=Nuso"> نوسو Nuso</a></li>
+                                    </div>
+                                </ul>
                                 <ul class="megamenu_left-item">
                                     <div class="megamenu_left-menu">
                                         <h2 class="megamenu_left-title">برندهای مختلف :</h2>
-                                        <li><a href="shop.php?type=VAPE&brand=NASTY"> نستی NASTY </a></li>
+                                        <li><a href="shop.php?type=juic&brand=NASTY"> نستی NASTY </a></li>
                                         <li><a href="shop.php?type=juice&brand=VGOD"> وی گاد VGOD</a></li>
                                         <li><a href="shop.php?type=juice&brand=Dr Vapes">دکتر ویپز Dr Vapes</a></li>
                                         <li><a href="shop.php?type=juice&brand=Roll Upz">رول آپز Roll Upz</a></li>
@@ -286,18 +306,18 @@ $ok=false;
                                 <ul class="megamenu_left-item">
                                     <div class="megamenu_left-menu">
                                         <h2 class="megamenu_left-title"> کویل ها </h2>
-                                        <li><a href="shop.php"> مشاهده همه کویل ها </a></li>
-                                        <li><a href="shop.php"> کویل ویپرسو </a></li>
-                                        <li><a href="shop.php"> کویل ویگاد </a></li>
-                                        <li><a href="shop.php"> کویل اسموک </a></li>
-                                        <li><a href="shop.php"> کویل اسپایر </a></li>
-                                        <li><a href="shop.php"> کویل لاست ویپ LOST VAPE </a></li>
-                                        <li><a href="shop.php"> کویل یوول </a></li>
-                                        <li><a href="shop.php"> کویل گیک ویپ GEEK VAPE </a></li>
-                                        <li><a href="shop.php"> اس ایکس مینی sx mini</a></li>
-                                        <li><a href="shop.php"> کارتریج هاتسیگ </a></li>
-                                        <li><a href="shop.php"> کویل وپو </a></li>
-                                        <li><a href="shop.php"> ویگاد VGOD </a></li>
+                                        <li><a href="shop.php?type=COIL"> مشاهده همه کویل ها </a></li>
+                                        <li><a href="shop.php?type=COIL&brand=Vapersoo"> کویل ویپرسو </a></li>
+                                        <li><a href="shop.php?type=COIL&brand=VGOD"> کویل ویگاد </a></li>
+                                        <li><a href="shop.php?type=COIL&brand=SMOK"> کویل اسموک </a></li>
+                                        <li><a href="shop.php?type=COIL&brand=Spire"> کویل اسپایر </a></li>
+                                        <li><a href="shop.php?type=COIL&brand=LOST VAPE"> کویل لاست ویپ LOST VAPE </a></li>
+                                        <li><a href="shop.php?type=COIL&brand=UWELL"> کویل یوول </a></li>
+                                        <li><a href="shop.php?type=COIL&brand=GeekVape"> کویل گیک ویپ GEEK VAPE </a></li>
+                                        <li><a href="shop.php?type=COIL&brand=sc mini"> اس ایکس مینی sx mini</a></li>
+                                        <li><a href="shop.php?type=COIL&brand=Hostig"> کارتریج هاتسیگ </a></li>
+                                        <li><a href="shop.php?type=COIL"> کویل وپو </a></li>
+                                        <li><a href="shop.php?type=COIL&brand=VGOD"> ویگاد VGOD </a></li>
                                     </div>
                                     <div class="megamenu_left-menu" >
                                         <h2 class="megamenu_left-title"> باتری  </h2>
@@ -313,8 +333,8 @@ $ok=false;
                                         <li><a href="shop.php"> کوتون Cotton </a></li> 
                                         <li><a href="shop.php"> شیشه اتمایزر Tank Glass </a></li> 
                                         <li><a href="shop.php"> اتومایزر </a></li> 
-                                        <li><a href="shop.php"> پاد یکبار مصرف </a></li> 
-                                        <li><a href="shop.php"> ایکاس IQOS </a></li> 
+                                        <li><a href="shop.php?type=پاد یکبار مصرف"> پاد یکبار مصرف </a></li> 
+                                        <li><a href="shop.php?type=IQOS"> ایکاس IQOS </a></li> 
                                     </div>
                                 </ul>
                             </div>

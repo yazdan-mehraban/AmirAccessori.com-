@@ -22,6 +22,9 @@ if(isset($_GET['product_id'])){
         case 'juice';
             $table = 'juice_products';
             break;
+        case 'COIL';
+            $table = 'coil_products';
+            break;
         case 'podyekbar';
             $table = 'podekbar_products';
             break;

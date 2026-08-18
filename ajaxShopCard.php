@@ -251,11 +251,15 @@ if(isset($_GET['type']) && isset($_GET['brand'])){
     case 'NIC SALT';
         $table = 'salt_products';
         break;
+    case 'COIL';
+        $table = 'coil_products';
+        break;
     }
     $allowed_tables = [
     'pods_products',
     'vape_products',
     'iqos_products',
+    'coil_products',
     'salt_products',
     'juice_products',
     'podmod_products',

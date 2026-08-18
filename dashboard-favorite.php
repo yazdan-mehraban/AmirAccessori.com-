@@ -71,6 +71,9 @@ if(isset($_GET['del'])){
                                     case 'IQOS';
                                         $table = 'iqos_products';
                                         break;
+                                    case 'COIL';
+                                        $table = 'coil_products';
+                                        break;
                                     case 'juice_products';
                                         $type = 'juice';
                                         break;

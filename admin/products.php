@@ -781,6 +781,124 @@ if(isset($_POST['update'])){
     </tbody>
 </table>
 </div>
+<h3 style="display:inline-block;" >Coil and Cartridge:</h3>
+<button class=" btn btn-success " style="font-size:13px; display:inline-block; "   data-bs-toggle="modal" data-bs-target="#modal1" data-table="coil_products" onclick="setTable(this)"> 
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
+    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+    <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
+  </svg>
+</button>
+<div class='div_table'>
+<table class="table table-dark table-striped-columns">
+    <thead>
+      <tr>
+        <th>
+          #
+        </th>
+        <th>
+          product name
+        </th>
+        <th>
+          Brand  
+        </th>
+        <th>
+          Modal
+        </th>
+        <th>
+          Slot 1 
+        </th>
+        <th>
+          Slot 2
+        </th>
+        <th>
+          price
+        </th>
+        <th>
+          %
+        </th>
+        <th>
+          image1
+        </th>
+        <th>
+          image2
+        </th>
+        <th>
+          Manage
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <?php
+      $sql=mysqli_query($db,"select * from coil_products where del='0'");
+      $i=0;
+      while($row=mysqli_fetch_assoc($sql)){
+      $pname=$row['title'];
+      $brand = $row['brand'];
+      $model = $row['model'];
+      $slot1 = $row['wat'];
+      $slot2 = $row['makhzan'];
+      $price=$row['price'];
+      $takhfif=$row['%'];
+      $image1=$row['image'];
+      $image2=$row['image2'];
+      $YID = $row['id'];
+      $i=$i+1;
+      echo "
+      <tr>
+      <td>
+      $i
+      </td>
+      <td>
+      $pname
+      </td>
+      <td>
+      $brand
+      </td>
+      <th>
+      $model
+      </th>
+      <td>
+      $slot1
+      </td>
+      <td>
+      $slot2
+      </td>
+      <td>
+      $price
+      </td>
+      <td>
+      $takhfif
+      </td>
+      <td>
+      $image1
+      </td>
+      <td>
+      $image2
+      </td>
+      <td>
+      <a href=\"products.php?del=$YID&table=salt_products\">
+        <button class=\" btn btn-danger \" style=\"font-size:13px;  \" > 
+          <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" fill=\"currentColor\" class=\"bi bi-trash3-fill\" viewBox=\"0 0 16 16\">
+            <path d=\"M11 1.5v1h3.5a.5.5 0 0 1 0 1h-.538l-.853 10.66A2 2 0 0 1 11.115 16h-6.23a2 2 0 0 1-1.994-1.84L2.038 3.5H1.5a.5.5 0 0 1 0-1H5v-1A1.5 1.5 0 0 1 6.5 0h3A1.5 1.5 0 0 1 11 1.5Zm-5 0v1h4v-1a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5ZM4.5 5.029l.5 8.5a.5.5 0 1 0 .998-.06l-.5-8.5a.5.5 0 1 0-.998.06Zm6.53-.528a.5.5 0 0 0-.528.47l-.5 8.5a.5.5 0 0 0 .998.058l.5-8.5a.5.5 0 0 0-.47-.528ZM8 4.5a.5.5 0 0 0-.5.5v8.5a.5.5 0 0 0 1 0V5a.5.5 0 0 0-.5-.5Z\"/> 
+          </svg> 
+        </button>
+      </a>
+      <button class=\"btn btn-primary\"data-bs-toggle=\"modal\"data-bs-target=\"#editModal\"data-id=\"$YID\"data-title=\"$pname\"data-brand=\"$brand\"data-model=\"$model\"data-Slot1=\"$slot1\"data-Slot2=\"$slot2\"data-price=\"$price\"data-percent=\"$takhfif\"data-image1=\" $image1\"data-image2=\" $image2\"data-table=\" salt_products \"onclick=\"setEditData(this)\">
+          <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" fill=\"currentColor\" class=\"bi bi-pencil-square\" viewBox=\"0 0 16 16\">
+            <path d=\"M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z\"/>
+          <path fill-rule=\"evenodd\" d=\"M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5v11z\"/>
+          </svg>
+        </button>
+
+      
+      </td>
+      </tr> 
+      "; 
+      }
+      ?>
+    </tbody>
+</table>
+</div>
 <h3 style="display:inline-block;">podmod poructs:</h3>
 <button class=" btn btn-success " style="font-size:13px; display:inline-block; "   data-bs-toggle="modal" data-bs-target="#modal1" data-table="podmod_products" onclick="setTable(this)" > 
   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">

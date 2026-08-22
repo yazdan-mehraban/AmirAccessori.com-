@@ -297,7 +297,51 @@ $model = $mahsul['model'];
 
                             </div>
                         </div>
-                        '; 
+                        ';
+                        }elseif($dul=='coil_products'){
+                            echo '
+                        <!-- Features Box  -->
+                        <div class="w-full flex flex-col gap-y-4">
+                            <h1 class="font-DanaDemiBold text-lg dark:text-gray-200">ویژگی‌ها</h1>
+                            <div class="grid grid-cols-12 gap-2 child:p-2 child:h-16 child:bg-gray-100 dark:child:bg-gray-900 child:rounded-lg child:flex child:flex-col child:gap-y-1.5">
+                                <div class="col-span-12 md:col-span-6 xl:col-span-4">
+                                    <p class="text-sm text-gray-500">مدل</p>
+                                    <p class="line-clamp-1 font-DanaDemiBold text-sm text-slate-800 dark:text-slate-200">'.$model.'</p>
+                                </div>
+                                <div class="col-span-12 md:col-span-6 xl:col-span-4">
+                                    <p class="text-sm text-gray-500">مقاومت کویل</p>
+                                    <p class="line-clamp-1 font-DanaDemiBold text-sm text-slate-800 dark:text-slate-200">'.$one.'</p>
+                                </div>
+                                <div class="col-span-12 md:col-span-6 xl:col-span-4">
+                                    <p class="text-sm text-gray-500">ظرفیت مخزن</p>
+                                    <p class="line-clamp-1 font-DanaDemiBold text-sm text-slate-800 dark:text-slate-200">'.$two.'</p>
+                                </div>
+
+                            </div>
+                        </div>
+                        ';  
+                        }elseif($dul=='iqos_products'){
+                            echo '
+                        <!-- Features Box  -->
+                        <div class="w-full flex flex-col gap-y-4">
+                            <h1 class="font-DanaDemiBold text-lg dark:text-gray-200">ویژگی‌ها</h1>
+                            <div class="grid grid-cols-12 gap-2 child:p-2 child:h-16 child:bg-gray-100 dark:child:bg-gray-900 child:rounded-lg child:flex child:flex-col child:gap-y-1.5">
+                                <div class="col-span-12 md:col-span-6 xl:col-span-4">
+                                    <p class="text-sm text-gray-500">مدل</p>
+                                    <p class="line-clamp-1 font-DanaDemiBold text-sm text-slate-800 dark:text-slate-200">'.$model.'</p>
+                                </div>
+                                <div class="col-span-12 md:col-span-6 xl:col-span-4">
+                                    <p class="text-sm text-gray-500">وزن</p>
+                                    <p class="line-clamp-1 font-DanaDemiBold text-sm text-slate-800 dark:text-slate-200">'.$one.'</p>
+                                </div>
+                                <div class="col-span-12 md:col-span-6 xl:col-span-4">
+                                    <p class="text-sm text-gray-500">نوع باتری</p>
+                                    <p class="line-clamp-1 font-DanaDemiBold text-sm text-slate-800 dark:text-slate-200">'.$two.'</p>
+                                </div>
+
+                            </div>
+                        </div>
+                        ';  
                         }
                         echo '  
                     </div>

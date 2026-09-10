@@ -3,6 +3,7 @@ session_start();
 require("db.php");
 date_default_timezone_set("Asia/Tehran");
 $date = date("Y-m-d h:i:s");
+// making the new page for admin pannel before start marketing. 
 ?>
 <!DOCTYPE html>
 <html lang="en">

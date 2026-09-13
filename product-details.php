@@ -1,6 +1,6 @@
 <?php
 require 'test.php';
-// we have to make new feture for this php file tomorow... 
+// we have to make new feture for this php file tomorow... (): 
 // بررسی وجود پارامترها
 if (!isset($_GET['id']) || !isset($_GET['type'])) {
     header("Location: 404.php");

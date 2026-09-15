@@ -113,7 +113,11 @@ $date = date("Y-m-d h:i:s");
                     '.$miz.'
                     </td>
                     <td>
-                    در دست ساخت 
+                      <button style="font-size:13px; display:inline-block;"type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal" >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="20" fill="currentColor" class="bi bi-geo-alt-fill" viewBox="0 0 16 16">
+                          <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/>
+                        </svg>  
+                      </button>
                     </td>
                     <td>
                     '.$tedad.'
@@ -127,6 +131,33 @@ $date = date("Y-m-d h:i:s");
         }
       
       ?>
+      <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h1 class="modal-title fs-5" id="exampleModalLabel">Modal title</h1>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <h2 class="fs-5">آدرس مشتری</h2>
+              <p>...</p>
+              <hr>
+              <h2 class="fs-5">کد</h2>
+              <p>...</p>
+              <hr>
+              <h2 class="fs-5">شهر</h2>
+              <p>...</p>
+              <hr>
+              <h2 class="fs-5">استان</h2>
+              <p>...</p>
+              <hr>  
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </tbody>
 </table>
 </div>

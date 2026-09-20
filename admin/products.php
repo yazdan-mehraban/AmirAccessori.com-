@@ -219,8 +219,8 @@ if(isset($_POST['update2'])){
 
         <div class="modal-body">
 
-          <input type="hidden" name="id" id="edit_id">
-          <input type="hidden" name="table" id="edit_table">
+          <input type="hidden" name="id2" id="edit2_id">
+          <input type="hidden" name="table2" id="edit2_table">
 
           <label for="edit2_title" >Title</label>
           <input type="text" name="title2" id="edit2_title" class="form-control">
@@ -697,7 +697,7 @@ if(isset($_POST['update2'])){
         </button>
       </a>
       
-        <button class=\"btn btn-primary\"data-bs-toggle=\"modal\"data-bs-target=\"#editModal\"data-id=\"$YID\"data-title=\"$pname\"data-brand=\"$brand\"data-model=\"$model\"data-Slot1=\"$slot1\"data-Slot2=\"$slot2\"data-price=\"$price\"data-percent=\"$takhfif\"data-image1=\" $image1\"data-image2=\" $image2\"data-table=\" vape_products \"onclick=\"setEditData(this)\">
+        <button class=\"btn btn-primary\"data-bs-toggle=\"modal\"data-bs-target=\"#editModal2\"data-id=\"$YID\"data-title=\"$pname\"data-brand=\"$brand\"data-model=\"$model\"data-Slot1=\"$slot1\"data-Slot2=\"$slot2\"data-list=\"$colorList\"data-price=\"$price\"data-percent=\"$takhfif\"data-image1=\" $image1\"data-image2=\" $image2\"data-table=\" iqos_products \"onclick=\"setEditData2(this)\">
           <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" fill=\"currentColor\" class=\"bi bi-pencil-square\" viewBox=\"0 0 16 16\">
             <path d=\"M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z\"/>
           <path fill-rule=\"evenodd\" d=\"M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5v11z\"/>
@@ -1344,7 +1344,7 @@ function setEditData(button){
 
 }
 function setEditData2(button){
-
+  console.log("un zendast");
     document.getElementById("edit2_id").value = button.dataset.id;
     document.getElementById("edit2_title").value = button.dataset.title;
     document.getElementById("edit2_brand").value = button.dataset.brand;

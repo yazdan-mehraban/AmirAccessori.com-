@@ -75,6 +75,9 @@ $date = date("Y-m-d h:i:s");
             Quantity 
         </th>
         <th>
+            User Choice 
+        </th>
+        <th>
           date
         </th>
 
@@ -96,6 +99,7 @@ $date = date("Y-m-d h:i:s");
                 $post = $result['sell_date'];
                 $address = $result['houseaddress'];
                 $shahr = $result['shahr'];
+                $choice = $result['choice'];
                 $ostan = $result['ostan'];
                 $postalcode = $result['postalcode'];
                 $i = $i + 1 ; 
@@ -125,6 +129,9 @@ $date = date("Y-m-d h:i:s");
                     </td>
                     <td>
                     '.$tedad.'
+                    </td>
+                    <td>
+                    '.$choice.'
                     </td>
                     <td>
                     '.$post.'

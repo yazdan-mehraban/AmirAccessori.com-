@@ -64,7 +64,10 @@ if (mysqli_num_rows($stmt) == 0) {
 
 
 //--------
-$user_id = $_COOKIE['id'];
+if (isset($_COOKIE['id'])){
+    $user_id = $_COOKIE['id'];
+}
+
 ?>
 
 <!doctype html>

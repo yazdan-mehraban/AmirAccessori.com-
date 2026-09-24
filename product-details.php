@@ -6,7 +6,7 @@ if (!isset($_GET['id']) || !isset($_GET['type'])) {
     header("Location: 404.php");
     exit();
 }
-
+// we are going to make new UI/UX pattern for product-details page 
 $id = intval($_GET['id']);
 $type = $_GET['type'];
 switch($type){

@@ -37,7 +37,7 @@ switch($type){
         $dul = 'coil_products';
         break;
 }
-
+// ahh 
 // لیست جدول‌های مجاز
 $allowed_tables = [
     'pods_products',

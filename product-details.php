@@ -9,6 +9,7 @@ if (!isset($_GET['id']) || !isset($_GET['type'])) {
 // we are going to make new UI/UX pattern for product-details page 
 // another comment 
 // importin claude code to project 
+// using claude code needs money yuhoooooooooooooooo
 $id = intval($_GET['id']);
 $type = $_GET['type'];
 switch($type){

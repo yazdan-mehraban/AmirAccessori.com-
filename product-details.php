@@ -485,7 +485,7 @@ $model = $mahsul['model'];
 
             </div>
 
-            <!-- Latest products Slider -->
+            <!-- Latest products Slider dulll -->
             
             <div class="swiper BestSelling mt-5 w-full">
                 <div class="swiper-wrapper py-5">

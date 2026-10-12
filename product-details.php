@@ -671,4 +671,4 @@ function decrease(){
 </script>
 </body>
 </html>
-<?php // front-end is so fucking boring dude   ?>
+<?php // front-end is so fucking boring dude    ?>

@@ -261,6 +261,7 @@ $model = $mahsul['model'];
                             </div>
                         </div>
                         <!-- COLOR -->
+                        
                         <div class="flex flex-col gap-y-4">
                             <h1 class="font-DanaDemiBold text-lg color-title dark:text-gray-200">رنگ : سبز</h1>
                             <div class="flex items-center gap-x-3 child:rounded-full child:size-9 child:p-1">
@@ -278,7 +279,9 @@ $model = $mahsul['model'];
                               </button>
                             </div>
                         </div>  
+
                         ';
+                        // product color or more option choice from user 
                         if($dul=='pods_products' || $dul=='vape_products'){
                             
                             echo '

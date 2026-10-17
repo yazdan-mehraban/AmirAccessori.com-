@@ -281,7 +281,8 @@ $model = $mahsul['model'];
                         </div>  
 
                         ';
-                        // product color or more option choice from user 
+                        // product color or more option choice from user  
+                        // we are going to cook with A.I.D.E.N 
                         if($dul=='pods_products' || $dul=='vape_products'){
                             
                             echo '

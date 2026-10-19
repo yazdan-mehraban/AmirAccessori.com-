@@ -320,7 +320,7 @@ $model = $mahsul['model'];
                                     <p class="text-sm text-gray-500">طعم</p>
                                     <p class="line-clamp-1 font-DanaDemiBold text-sm text-slate-800 dark:text-slate-200">'.$one.'</p>
                                 </div>
-                                <div class="col-span-12 md:col-span-6 xl:col-span-4">
+                                <div class="col-span-12 md:col-span-6 xl:col-span-4">         
                                     <p class="text-sm text-gray-500">حجم</p>
                                     <p class="line-clamp-1 font-DanaDemiBold text-sm text-slate-800 dark:text-slate-200">'.$two.'</p>
                                 </div>

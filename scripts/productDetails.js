@@ -21,7 +21,8 @@ colorButtons?.forEach((button) => {
             "bg-black": "مشکی",
             "bg-white": "سفید",
             "bg-green-400": "سبز",
-            "bg-blue-500": "آبی"
+            "bg-blue-500": "آبی",
+            "bg-red-500":"قرمز"
         };
 
         const colorName = colorMap[colorClass] || "نامشخص";

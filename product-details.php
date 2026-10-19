@@ -277,6 +277,9 @@ $model = $mahsul['model'];
                               <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
                                 <span class="bg-blue-500 w-full h-full rounded-full flex"></span>
                               </button>
+                              <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
+                                <span class="bg-red-500 w-full h-full rounded-full flex"></span>
+                              </button>
                             </div>
                         </div>  
 

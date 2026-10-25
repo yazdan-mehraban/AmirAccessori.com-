@@ -2188,7 +2188,12 @@ img {
 
 .bg-pink-500 {
   --tw-bg-opacity: 1;
-  background-color: rgb(239 68 68 / var(--tw-bg-opacity, 1));
+  background-color: pink
+}
+
+.bg-purple-500 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(162, 0, 255);
 }
 
 .stroke-black\/10 {

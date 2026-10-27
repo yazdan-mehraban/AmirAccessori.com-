@@ -292,6 +292,7 @@ $model = $mahsul['model'];
                         ';
                         // product color or more option choice from user  
                         // we are going to cook with A.I.D.E.N 
+                        // just for new commit for todat 
                         if($dul=='pods_products' || $dul=='vape_products'){
                             
                             echo '

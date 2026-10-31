@@ -294,6 +294,7 @@ $model = $mahsul['model'];
                         // we are going to cook with A.I.D.E.N 
                         // just for new commit for todat 
                         // working and finish this futur today 
+                        // today i promise 
                         if($dul=='pods_products' || $dul=='vape_products'){
                             
                             echo '

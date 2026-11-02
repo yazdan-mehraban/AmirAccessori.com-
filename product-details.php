@@ -295,6 +295,7 @@ $model = $mahsul['model'];
                         // just for new commit for todat 
                         // working and finish this futur today 
                         // today i promise 
+                        // boob
                         if($dul=='pods_products' || $dul=='vape_products'){
                             
                             echo '

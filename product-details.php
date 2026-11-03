@@ -286,8 +286,27 @@ $model = $mahsul['model'];
                               <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
                                 <span class="bg-purple-500 w-full h-full rounded-full flex" style="background-color: rgb(162, 0, 255);"></span>
                               </button>
+                              <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
+                                <span class="bg-yellow-500 w-full h-full rounded-full flex" style="background-color: rgb(255, 230, 0);"></span>
+                              </button>
+                              <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
+                                <span class="bg-gold-500 w-full h-full rounded-full flex" style="background-color: rgb(193, 161, 35);"></span>
+                              </button>
+                              <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
+                                <span class="bg-brown-500 w-full h-full rounded-full flex" style="background-color: rgb(54, 23, 7);"></span>
+                              </button>
+                              
+                              <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
+                                <span class="bg-silver-500 w-full h-full rounded-full flex" style="background-color: rgb(106, 99, 119);"></span>
+                              </button>
+                              <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
+                                <span class="bg-bronze-500 w-full h-full rounded-full flex" style="background-color: rgb(80, 36, 36);"></span>
+                              </button>
+                              <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
+                              </button>
                             </div>
                         </div>  
+                                <span class="bg-wine-500 w-full h-full rounded-full flex" style="background-color:rgb(229, 19, 85));"></span>
 
                         ';
                         // product color or more option choice from user  

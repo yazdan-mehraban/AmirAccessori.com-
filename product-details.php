@@ -316,7 +316,7 @@ $model = $mahsul['model'];
                         // today i promise 
                         // boob
                         // booob
-                        // bub with u
+                        // bub with u t
                         if($dul=='pods_products' || $dul=='vape_products'){
                             
                             echo '

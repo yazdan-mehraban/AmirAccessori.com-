@@ -1,19 +1,14 @@
 <?php
 require 'test.php';
-// we have to make new feture for this php file tomorow...
+require_once 'product_options.php';
 // بررسی وجود پارامترها
 if (!isset($_GET['id']) || !isset($_GET['type'])) {
     header("Location: 404.php");
     exit();
 }
-// we are going to make new UI/UX pattern for product-details page 
-// another comment 
-// importin claude code to project 
-// using claude code needs money yuhoooooooooooooooo
-// my life is so such a woow 
-// maybe today we are goinig to make thid UI
 $id = intval($_GET['id']);
 $type = $_GET['type'];
+$dul = '';
 switch($type){
     case 'POD SYSTEM';
         $dul = 'pods_products';
@@ -69,9 +64,8 @@ if (mysqli_num_rows($stmt) == 0) {
 
 
 //--------
-if (isset($_COOKIE['id'])){
-    $user_id = $_COOKIE['id'];
-}
+$user_id = isset($_COOKIE['id']) ? $_COOKIE['id'] : '';
+$option_error = isset($_GET['option_error']) ? trim($_GET['option_error']) : '';
 
 ?>
 
@@ -118,6 +112,8 @@ $brand = $mahsul['brand'];
 $one = $mahsul['wat'];
 $two = $mahsul['makhzan'];
 $model = $mahsul['model'];
+$product_list = isset($mahsul['list']) ? $mahsul['list'] : '';
+$option_ui = product_render_option_ui($dul, $product_list);
 ?>
     <main class="container">
         <!-- Breadcrumb -->
@@ -260,64 +256,13 @@ $model = $mahsul['model'];
                             
                             </div>
                         </div>
-                        <!-- COLOR -->
-                        
-                        <div class="flex flex-col gap-y-4">
-                            <h1 class="font-DanaDemiBold text-lg color-title dark:text-gray-200">رنگ : سبز</h1>
-                            <div class="flex items-center gap-x-3 child:rounded-full child:size-9 child:p-1">
-                              <button class="color-select-btn ring-4 ring-blue-400 transition-all duration-300 ease-in-out">
-                                <span class="bg-black w-full h-full rounded-full flex"></span>
-                              </button>
-                              <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
-                                <span class="bg-white app-border w-full h-full rounded-full flex"></span>
-                              </button>
-                              <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
-                                <span class="bg-green-400 w-full h-full rounded-full flex"></span>
-                              </button>
-                              <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
-                                <span class="bg-blue-500 w-full h-full rounded-full flex"></span>
-                              </button>
-                              <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
-                                <span class="bg-red-500 w-full h-full rounded-full flex"></span>
-                              </button>
-                              <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
-                                <span class="bg-pink-500 w-full h-full rounded-full flex" style="background-color: pink;"></span>
-                              </button>
-                              <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
-                                <span class="bg-purple-500 w-full h-full rounded-full flex" style="background-color: rgb(162, 0, 255);"></span>
-                              </button>
-                              <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
-                                <span class="bg-yellow-500 w-full h-full rounded-full flex" style="background-color: rgb(255, 230, 0);"></span>
-                              </button>
-                              <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
-                                <span class="bg-gold-500 w-full h-full rounded-full flex" style="background-color: rgb(193, 161, 35);"></span>
-                              </button>
-                              <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
-                                <span class="bg-brown-500 w-full h-full rounded-full flex" style="background-color: rgb(54, 23, 7);"></span>
-                              </button>
-                              
-                              <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
-                                <span class="bg-silver-500 w-full h-full rounded-full flex" style="background-color: rgb(106, 99, 119);"></span>
-                              </button>
-                              <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
-                                <span class="bg-bronze-500 w-full h-full rounded-full flex" style="background-color: rgb(80, 36, 36);"></span>
-                              </button>
-                              <button class="color-select-btn ring-1 ring-gray-400 transition-all duration-300 ease-in-out">
-                              </button>
-                            </div>
-                        </div>  
-                                <span class="bg-wine-500 w-full h-full rounded-full flex" style="background-color:rgb(229, 19, 85));"></span>
-
                         ';
-                        // product color or more option choice from user  
-                        // we are going to cook with A.I.D.E.N 
-                        // just for new commit for todat 
-                        // working and finish this futur today 
-                        // today i promise 
-                        // boob
-                        // booob
-                        // bub with u t 
-                        // dub dub dub dubb 
+                        echo $option_ui;
+                        if ($option_error !== '') {
+                            echo '<p class="text-sm text-red-500 mt-2">'.htmlspecialchars($option_error, ENT_QUOTES, 'UTF-8').'</p>';
+                        }
+                        echo '
+                        ';
                         if($dul=='pods_products' || $dul=='vape_products'){
                             
                             echo '
@@ -471,12 +416,13 @@ $model = $mahsul['model'];
                       <p>🔥 ۱۰۰۰+ فروش در هفته گذشته</p>
                     </div>
                   </div>
-                <form action="sell.php?='.$user_id.'&='.$id.'&='.$type.'" method="GET"> 
-                <input type="hidden" name="tedad" id="tedad">
+                <form action="sell.php" method="GET" id="add-to-cart-form"> 
+                <input type="hidden" name="tedad" id="tedad" value="1">
                 <input type="hidden" name="user_id" id="user_id" value="'.$user_id.'">
                 <input type="hidden" name="product_id" id="product_id" value="'.$id.'">
                 <input type="hidden" name="type" id="type" value="'.$type.'">
-                <button
+                <input type="hidden" name="choice" id="formChoice" value="">
+                <button type="submit"
                     class="w-full flex items-center gap-x-1 justify-center bg-blue-500 text-white hover:bg-blue-600 transition-all rounded-lg shadow py-2" id="add-to-cart">
                     افزودن به سبد 
                     <svg class="w-5 h-5">

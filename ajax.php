@@ -207,6 +207,8 @@ if(isset($_GET['shop-menu'])){
                             $price2 = $price1 * $tedad;
                             $darsad = $product['%'];
                             $image = $product['image'];
+                            $choice = isset($product['choice']) ? trim($product['choice']) : '';
+                            $choiceLine = $choice !== '' ? '<p class="text-xs text-gray-400 mt-1">گزینه: '.htmlspecialchars($choice, ENT_QUOTES, 'UTF-8').'</p>' : '';
                             $product_price = $price1 * (1 - ($darsad / 100));
                             $final_price = $product_price * $tedad;
                             $takhfif = $final_price - $price2;
@@ -230,6 +232,7 @@ if(isset($_GET['shop-menu'])){
                                     <h2 class="font-DanaMedium line-clamp-2">
                                         '.$title.'
                                     </h2>
+                                    '.$choiceLine.'
                                     <div class="flex items-center justify-between gap-x-2 mt-2">
                                     
                                         <button 

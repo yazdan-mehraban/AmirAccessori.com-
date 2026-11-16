@@ -63,6 +63,12 @@ if(isset($_GET['shop-menu'])){
                             $price2 = $price1 * $tedad;
                             $darsad = $mahsul['%'];
                             $image = $mahsul['image'];
+                            $choice = isset($mahsul['choice']) ? trim($mahsul['choice']) : '';
+                            $choiceHtml = '';
+                            if ($choice !== '') {
+                                $choiceSafe = htmlspecialchars($choice, ENT_QUOTES, 'UTF-8');
+                                $choiceHtml = '<li><p class="mt-1">گزینه: '.$choiceSafe.'</p></li>';
+                            }
                             $product_price = $price1 * (1 - ($darsad / 100));
                             $final_price = $product_price * $tedad;
                             $takhfif = $final_price - $price2;
@@ -98,6 +104,7 @@ if(isset($_GET['shop-menu'])){
                                 </h2>
                                 <ul
                                     class="space-y-3 child:text-sm text-gray-400 child:flex child:items-center child:gap-x-1.5">
+                                    '.$choiceHtml.'
                                     <li>
                                         <svg class="w-5 h-5">
                                             <use href="#shield"></use>

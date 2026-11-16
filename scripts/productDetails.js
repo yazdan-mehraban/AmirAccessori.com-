@@ -1,42 +1,97 @@
 
-// COLOR SELCET
-const colorButtons = document.querySelectorAll(".color-select-btn");
-const colorTitle = document.querySelector(".color-title");
+// PRODUCT OPTION SELECTION (color / nicotine / resistance)
+(function initProductOptions() {
+    const wrap = document.querySelector(".product-option-wrap");
+    const optionButtons = document.querySelectorAll(".option-select-btn");
+    const selectedLabel = document.querySelector(".option-selected-label");
+    const selectedInput = document.getElementById("selectedChoice");
+    const formChoice = document.getElementById("formChoice");
+    const optionError = document.getElementById("option-error");
+    const addToCartForm = document.getElementById("add-to-cart-form");
+    const qtyInput = document.getElementById("customInput");
+    const tedadInput = document.getElementById("tedad");
 
-colorButtons?.forEach((button) => {
-    button.addEventListener("click", () => {
-        colorButtons.forEach((btn) => {
-            btn.classList.remove("ring-4", "ring-blue-400");
-            btn.classList.add("ring-1", "ring-gray-400");
+    function setChoice(value, label) {
+        if (selectedInput) selectedInput.value = value;
+        if (formChoice) formChoice.value = value;
+        if (selectedLabel) selectedLabel.textContent = label;
+        if (optionError) {
+            optionError.classList.add("hidden");
+            optionError.textContent = "";
+        }
+    }
+
+    function markSelected(button) {
+        optionButtons.forEach((btn) => {
+            const isColor = btn.classList.contains("color-select-btn");
+            if (isColor) {
+                btn.classList.remove("ring-4", "ring-blue-400");
+                btn.classList.add("ring-1", "ring-gray-400");
+            } else {
+                btn.classList.remove("bg-blue-500", "text-white", "border-blue-500");
+                btn.classList.add("border-gray-300", "dark:border-gray-600", "text-gray-700", "dark:text-gray-200");
+            }
         });
 
-        button.classList.remove("ring-1", "ring-gray-400");
-        button.classList.add("ring-4", "ring-blue-400");
+        const isColor = button.classList.contains("color-select-btn");
+        if (isColor) {
+            button.classList.remove("ring-1", "ring-gray-400");
+            button.classList.add("ring-4", "ring-blue-400");
+        } else {
+            button.classList.remove("border-gray-300", "dark:border-gray-600", "text-gray-700", "dark:text-gray-200");
+            button.classList.add("bg-blue-500", "text-white", "border-blue-500");
+        }
+    }
 
-        const span = button.querySelector("span");
-        const classList = span.classList;
-        const colorClass = Array.from(classList).find(c => c.startsWith("bg-"));
-
-        const colorMap = {
-            "bg-black": "مشکی",
-            "bg-white": "سفید",
-            "bg-green-400": "سبز",
-            "bg-blue-500": "آبی",
-            "bg-red-500":"قرمز",
-            "bg-pink-500":"صورتی",
-            "bg-purple-500":"بنفش",
-            "bg-yellow-500":"زرد",
-            "bg-gold-500":"طلایی",
-            "bg-brown-500":"قهوه ای",
-            "bg-wine-500":"شرابی",
-            "bg-silver-500":"نقره ای",
-            "bg-bronze-500":"برنز"
-        };
-
-        const colorName = colorMap[colorClass] || "نامشخص";
-        colorTitle.textContent = `رنگ : ${colorName}`;
+    optionButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            markSelected(button);
+            setChoice(button.dataset.optionValue || "", button.dataset.optionLabel || "");
+        });
     });
-});
+
+    // Auto-select when only one option exists
+    if (optionButtons.length === 1) {
+        optionButtons[0].click();
+    }
+
+    function syncQty() {
+        if (!qtyInput || !tedadInput) return;
+        let quantity = parseInt(qtyInput.value, 10) || 1;
+        if (quantity < 1) quantity = 1;
+        if (quantity > 20) quantity = 20;
+        qtyInput.value = quantity;
+        tedadInput.value = quantity;
+    }
+
+    if (addToCartForm) {
+        addToCartForm.addEventListener("submit", (event) => {
+            syncQty();
+
+            if (!wrap) return;
+
+            const required = wrap.dataset.optionRequired === "1";
+            const choiceValue = (formChoice && formChoice.value) || (selectedInput && selectedInput.value) || "";
+            if (required && !choiceValue) {
+                event.preventDefault();
+                const message = wrap.dataset.requiredMessage || "لطفاً گزینه محصول را انتخاب کنید";
+                if (optionError) {
+                    optionError.textContent = message;
+                    optionError.classList.remove("hidden");
+                } else if (typeof Swal !== "undefined") {
+                    Swal.fire({ icon: "warning", title: message, confirmButtonText: "باشه" });
+                } else {
+                    alert(message);
+                }
+            }
+        });
+    }
+
+    if (qtyInput) {
+        qtyInput.addEventListener("input", syncQty);
+        syncQty();
+    }
+})();
 
 
 
@@ -50,6 +105,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let index = 0;
     const slider = document.getElementById("slider-text");
+    if (!slider) return;
 
     setInterval(() => {
         index = (index + 1) % texts.length;
@@ -131,17 +187,22 @@ const closeSliderModal = document.querySelector('.close-sliderModal')
 
 openSliderModals.forEach(el => {
     el.addEventListener('click', () => {
+        if (!sliderModal || !overlayProductPage) return;
         sliderModal.classList.add('active')
         overlayProductPage.classList.add('active')
     })
 })
 
-overlayProductPage.addEventListener('click', () => {
-    overlayProductPage.classList.remove('active')
-    sliderModal.classList.remove('active')
-})
+if (overlayProductPage) {
+    overlayProductPage.addEventListener('click', () => {
+        overlayProductPage.classList.remove('active')
+        if (sliderModal) sliderModal.classList.remove('active')
+    })
+}
 
-closeSliderModal.addEventListener('click', () => {
-    sliderModal.classList.remove('active')
-    overlayProductPage.classList.remove('active')
-})
+if (closeSliderModal) {
+    closeSliderModal.addEventListener('click', () => {
+        if (sliderModal) sliderModal.classList.remove('active')
+        if (overlayProductPage) overlayProductPage.classList.remove('active')
+    })
+}

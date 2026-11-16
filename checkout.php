@@ -56,14 +56,16 @@ if(isset($_POST['namefull']) && isset($_POST['phone']) && isset($_POST['postalco
                     $product_id= $product['product_id'];
                     $category = $product['miz'];
                     $tedad = $product['tedad'];
-                    $pey=mysqli_query($db," SELECT * FROM sell WHERE user_id='$user_id' AND product_id='$product_id' AND miz='$category' ");
+                    $choice = isset($product['choice']) ? $product['choice'] : '';
+                    $choiceEsc = mysqli_real_escape_string($db, $choice);
+                    $pey=mysqli_query($db," SELECT * FROM sell WHERE user_id='$user_id' AND product_id='$product_id' AND miz='$category' AND choice='$choiceEsc' AND vazeyat='در انتظار پرداخت' ");
                     $peyda=mysqli_fetch_assoc($pey);
                     if($peyda){
                     echo 'hast1';
                     }else{
                         echo 'nist';
                    
-                    $sellsql= mysqli_query($db," INSERT INTO `sell` (`user_id`,`product_id`,`miz`,`tedad`,`address_id`,`post`,`date`) VALUES ('$user_id','$product_id','$category','$tedad','$address_id','$post_detail','$date') ");
+                    $sellsql= mysqli_query($db," INSERT INTO `sell` (`user_id`,`product_id`,`miz`,`tedad`,`address_id`,`post`,`sell_date`,`choice`) VALUES ('$user_id','$product_id','$category','$tedad','$address_id','$post_detail','$date','$choiceEsc') ");
                     }
                     
                 }
@@ -82,12 +84,14 @@ if(isset($_POST['namefull']) && isset($_POST['phone']) && isset($_POST['postalco
                     $product_id= $product['product_id'];
                     $category = $product['miz'];
                     $tedad=$product['tedad'];
-                    $pey=mysqli_query($db," SELECT * FROM sell WHERE user_id='$user_id' AND product_id='$product_id' AND miz='$category' ");
+                    $choice = isset($product['choice']) ? $product['choice'] : '';
+                    $choiceEsc = mysqli_real_escape_string($db, $choice);
+                    $pey=mysqli_query($db," SELECT * FROM sell WHERE user_id='$user_id' AND product_id='$product_id' AND miz='$category' AND choice='$choiceEsc' AND vazeyat='در انتظار پرداخت' ");
                     $peyda=mysqli_fetch_assoc($pey);
                     if($peyda){
                     echo 'hast2';
                     }else{
-                    $sellsql= mysqli_query($db," INSERT INTO `sell` (`user_id`,`product_id`,`miz`,`tedad`,`address_id`,`post`,`date`) VALUES ('$user_id','$product_id','$category','$tedad','$address_id','$post_detail','$date') ");
+                    $sellsql= mysqli_query($db," INSERT INTO `sell` (`user_id`,`product_id`,`miz`,`tedad`,`address_id`,`post`,`sell_date`,`choice`) VALUES ('$user_id','$product_id','$category','$tedad','$address_id','$post_detail','$date','$choiceEsc') ");
                     }
                 }
             }
@@ -276,12 +280,15 @@ if(isset($_POST['namefull']) && isset($_POST['phone']) && isset($_POST['postalco
                                 $price = $product['price'];
                                 $darsad = $product['%'];
                                 $image = $product['image'];
+                                $choice = isset($product['choice']) ? trim($product['choice']) : '';
+                                $choiceLine = $choice !== '' ? '<li><p>گزینه: '.htmlspecialchars($choice, ENT_QUOTES, 'UTF-8').'</p></li>' : '';
                                 $final_price = $price * (1 - ($darsad / 100));
                                 echo '
                                 <div class="flex flex-col mt-8 gap-x-4">
                                 <img src="./images/products/'.$image.'" class="w-36 h-20" alt="">
                                 <ul class="flex flex-col items-start gap-y-2 font-DanaMedium text-gray-600 dark:text-gray-200 mt-5  mr-3">
                                     <p>تعداد: '.$tedad.'</p>
+                                    '.$choiceLine.'
                                     <li>
                                         <p>مبلغ : '.number_format($final_price).'</p>
                                     </li>

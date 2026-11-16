@@ -9,12 +9,14 @@ if(isset($_COOKIE['id'])){
         $userIdSell = $sellItem['user_id'];
         $productIdSell = $sellItem['product_id'];
         $categorySell = $sellItem['miz'];
-        $sql0= mysqli_query($db," SELECT * FROM sabad WHERE user_id='$userIdSell' AND product_id='$productIdSell' AND miz='$categorySell' ");
+        $choiceSell = isset($sellItem['choice']) ? $sellItem['choice'] : '';
+        $choiceSellEsc = mysqli_real_escape_string($db, $choiceSell);
+        $sql0= mysqli_query($db," SELECT * FROM sabad WHERE user_id='$userIdSell' AND product_id='$productIdSell' AND miz='$categorySell' AND choice='$choiceSellEsc' ");
         $bud=mysqli_fetch_assoc($sql0);
         if($bud){
             $ok = '1';
         }else{
-            $del = mysqli_query($db," DELETE FROM sell WHERE user_id='$user_id' AND vazeyat='در انتظار پرداخت' AND product_id='$productIdSell' ");
+            $del = mysqli_query($db," DELETE FROM sell WHERE user_id='$user_id' AND vazeyat='در انتظار پرداخت' AND product_id='$productIdSell' AND choice='$choiceSellEsc' ");
         }
     }
 }

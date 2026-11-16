@@ -74,12 +74,14 @@
                                     $sql3 = mysqli_query($db," SELECT * FROM `sell` LEFT JOIN `$table` ON `sell`.product_id=`$table`.id WHERE miz='$table' AND user_id='$user_id'");
                                     while($item=mysqli_fetch_assoc($sql3)){
                                         $title = $item['title'];
-                                        $pdate = $item['date'];
+                                        $pdate = isset($item['sell_date']) ? $item['sell_date'] : (isset($item['date']) ? $item['date'] : '');
                                         $price = $item['price'];
                                         $darsad = $item['%'];
                                         $tedad = $item['tedad'];
                                         $situation = $item['vazeyat'];
                                         $img = $item['image'];
+                                        $choice = isset($item['choice']) ? trim($item['choice']) : '';
+                                        $choiceHtml = $choice !== '' ? '<span class="block text-xs text-gray-400 mt-1">گزینه: '.htmlspecialchars($choice, ENT_QUOTES, 'UTF-8').'</span>' : '';
                                         $final_price = $price * (1-($darsad/100));
                                         if($situation=="در انتظار پرداخت"){
                                             $class= "px-6 py-5 text-yellow-500 font-DanaDemiBold";
@@ -93,7 +95,7 @@
                                     <th scope="row"
                                         class="px-6 py-5 font-medium text-gray-900 whitespace-nowrap dark:text-white flex items-center gap-x-2">
                                             <img class="w-10 object-cover" src="./images/products/'.$img.'" alt="">
-                                        '.$title.'
+                                        <span>'.$title.$choiceHtml.'</span>
                                         </th>
                                     <td class="px-6 py-5">
                                                '.$pdate.' 

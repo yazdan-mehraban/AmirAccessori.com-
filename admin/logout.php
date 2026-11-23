@@ -1,10 +1,6 @@
 <?php
+declare(strict_types=1);
 
-setcookie('mobile', '', time() + (86400 * 30), "/");
-
-echo '
-
-<meta http-equiv="refresh" content="0; url=index.php">
-
-';
-?>
+require_once __DIR__ . '/includes/auth.php';
+admin_logout_user();
+admin_redirect('index.php');

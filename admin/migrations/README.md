@@ -1,0 +1,33 @@
+# Admin database migrations
+
+## Rules
+
+- Run only against a **local** MySQL copy (XAMPP).
+- Never run against the live hosted database from development.
+- Scripts are additive and safe to re-run where noted.
+
+## 001 — price_audit_log
+
+Creates the audit table used by **Bulk Price Manager**.
+
+```bash
+C:\xampp\mysql\bin\mysql.exe -u root amiraccessori < admin/migrations/001_price_audit_log.sql
+```
+
+The admin app also auto-creates this table on first visit to `bulk-prices.php` if missing.
+
+## Product schema
+
+Existing product tables (`pods_products`, `vape_products`, etc.) are **intentionally unchanged**.  
+The storefront depends on the category-as-table model via the `miz` column.
+
+## Importing a hosted database dump
+
+1. Export the production database from the host (phpMyAdmin / mysqldump).
+2. Create/use local DB `amiraccessori`.
+3. Import the dump into the local DB.
+4. Run `001_price_audit_log.sql` (optional but recommended).
+5. Point `admin/includes/db.php` and root `test.php` at the local copy only.
+6. Verify product counts and image filenames under `images/products/`.
+
+No destructive table drops are required for the redesigned admin panel.

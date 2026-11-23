@@ -1,25 +1,26 @@
 <?php
-require('db.php');
-$ok=false;
-if (isset($_GET["user"])){
-  $user=$_GET["user"];
-  $pass=$_GET["pass"];
-  $sql = mysqli_query($db , " select * from admin where username='$user' and pass='$pass' " );
-  if ( $row = mysqli_fetch_assoc($sql) ){
-    $mobile=$row['mobile'];
-    $username=$row['username'];
-    $ok=true;
-    setcookie('mobile', $mobile , time() + (86400 * 30), "/"); // 86400 = 1 day
-    setcookie('namefull', $username , time() + (86400 * 30), "/"); // 86400 = 1 day
-  }
-    }
-if ($ok==true){
-echo '1';
+/**
+ * Legacy login endpoint retained for compatibility.
+ * Prefer POST login via index.php (session + CSRF).
+ */
+declare(strict_types=1);
 
-}else{
+require_once __DIR__ . '/includes/auth.php';
 
-echo '0';
+header('Content-Type: text/plain; charset=utf-8');
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $user = trim((string) ($_POST['user'] ?? ''));
+    $pass = (string) ($_POST['pass'] ?? '');
+} else {
+    // Legacy GET support — discouraged
+    $user = trim((string) ($_GET['user'] ?? ''));
+    $pass = (string) ($_GET['pass'] ?? '');
 }
 
-?>
+if ($user === '' || $pass === '') {
+    echo '0';
+    exit;
+}
+
+echo admin_attempt_login($db, $user, $pass) ? '1' : '0';

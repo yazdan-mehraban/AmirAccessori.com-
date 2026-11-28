@@ -1,0 +1,24 @@
+<?php
+/**
+ * Storefront bootstrap: session, DB, helpers, auth.
+ */
+declare(strict_types=1);
+
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
+date_default_timezone_set('Asia/Tehran');
+
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/categories.php';
+require_once __DIR__ . '/csrf.php';
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/products.php';
+require_once __DIR__ . '/cart.php';
+require_once __DIR__ . '/orders.php';
+require_once dirname(__DIR__) . '/product_options.php';
+
+store_ensure_schema($db);
+store_bootstrap_auth($db);

@@ -1,6 +1,5 @@
 <?php
-require('test.php');
-
+require_once __DIR__ . '/includes/bootstrap.php';
 ?>
 
 <!DOCTYPE html>
@@ -63,19 +62,17 @@ require('test.php');
     </div>
 <?php
 if (isset($_POST['shomare'])){
-  $shomare = $_POST['shomare'];
-  setcookie('shomare', $shomare , time() + (86400 * 30), "/"); 
-  $sql = mysqli_query($db,"SELECT * FROM users ");
-  while($row=mysqli_fetch_assoc($sql)){
-    $mobile = $row['phonenumber'];
-    if($shomare==$mobile){
-      $ok = 1;
-      break;
-    }else{
-      $ok = 0;
-    };
-
-  };
+  $shomare = trim((string) $_POST['shomare']);
+  setcookie('shomare', $shomare , time() + (86400 * 30), "/");
+  $ok = 0;
+  $chk = mysqli_prepare($db, 'SELECT id FROM users WHERE phonenumber = ? LIMIT 1');
+  mysqli_stmt_bind_param($chk, 's', $shomare);
+  mysqli_stmt_execute($chk);
+  $chkRes = mysqli_stmt_get_result($chk);
+  if (mysqli_fetch_assoc($chkRes)) {
+    $ok = 1;
+  }
+  mysqli_stmt_close($chk);
   if($ok==1){
       echo '
         <div
@@ -162,28 +159,16 @@ if (isset($_POST['shomare'])){
     };
 }
 if(isset($_POST['code1']) && isset($_GET['shomare'])){
-$code1=$_POST['code1'] * 10000;
-$code2=$_POST['code2'] * 1000;
-$code3=$_POST['code3'] * 100;
-$code4=$_POST['code4'] * 10;
-$code5=$_POST['code5'];
-$final_number = $_GET['shomare'];
-$final= $code1 + $code2 + $code3 + $code4 + $code5;
-echo $final_number;
-$sql = mysqli_query($db , " SELECT * FROM users where pass='$final' and phonenumber='$final_number' " );
+$code1=(int)$_POST['code1'] * 10000;
+$code2=(int)$_POST['code2'] * 1000;
+$code3=(int)$_POST['code3'] * 100;
+$code4=(int)$_POST['code4'] * 10;
+$code5=(int)$_POST['code5'];
+$final_number = trim((string) $_GET['shomare']);
+$final= (string) ($code1 + $code2 + $code3 + $code4 + $code5);
 $ok = 0;
-if($row=mysqli_fetch_assoc($sql)){
-    $id=$row['id'];
-    $mobile=$row['phonenumber'];
-    $namefull=$row['name'];
-    $date = $row['date'];
-    $gmail = $row['email'];
+if(store_attempt_login($db, $final_number, $final)){
     $ok=1;
-    setcookie('id', $id , time() + (86400 * 30), "/");
-    setcookie('phonenumber', $mobile , time() + (86400 * 30), "/"); 
-    setcookie('namefull', $namefull , time() + (86400 * 30), "/"); 
-    setcookie('date', $date , time() + (86400 * 30), "/"); 
-    setcookie('gmail', $gmail , time() + (86400 * 30), "/"); 
     echo'
       <div
       class="relative w-[27rem] mx-5 flex flex-col justify-center py-8 px-4 md:px-8 bg-white dark:bg-gray-800 shadow-md rounded-xl">

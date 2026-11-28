@@ -1,68 +1,53 @@
 <?php
-require('test.php');
-$brand='-';
-if(isset($_GET['type'])){
-    $type = $_GET['type'];
-    if(isset($_GET['brand'])){
-        $brand=$_GET['brand'];
-        echo '
-            <input type="hidden" id=type value="'.$type.'">
-            <input type="hidden" id=brand value="'.$brand.'">
-        ';
-    }else{
-        echo '
-            <input type="hidden" id=type value="'.$type.'">
-            <input type="hidden" id=brand value="'.$brand.'">
-        ';
-    }
+require_once __DIR__ . '/includes/bootstrap.php';
+$brand = '-';
+$sort = isset($_GET['sort']) ? (string) $_GET['sort'] : 'newest';
+$allowedSort = ['newest', 'price_asc', 'price_desc', 'discount'];
+if (!in_array($sort, $allowedSort, true)) {
+    $sort = 'newest';
 }
-$type=$_GET['type'];
-switch($type){
-    case 'POD SYSTEM';
-        $table = 'pods_products';
-        break;
-    case 'POD MOD';
-        $table = 'podmod_products';
-        break;
-    case 'VAPE';
-        $table = 'vape_products';
-        break;
-    case 'IQOS';
-        $table = 'iqos_products';
-        break;
-    case 'juice';
-        $table = 'juice_products';
-        break;
-    case 'COIL';
-        $table = 'coil_products';
-        break;
-    case 'podyekbar';
-        $table = 'podekbar_products';
-        break;
-    case 'NIC SALT';
-        $table = 'salt_products';
-        break;
-    }
-if(isset($_GET['fav'])){
-    if(isset($_COOKIE['id'])){
-        $product_id=$_GET['fav'];
-        $user_id=$_COOKIE['id'];
-        $budan = mysqli_query($db," SELECT * FROM favorite WHERE product_id='$product_id' AND user_id='$user_id'");
-        $bud = mysqli_fetch_assoc($budan);
-        if($bud){
-            $del = mysqli_query($db," DELETE FROM favorite WHERE product_id='$product_id' AND user_id='$user_id' ");
-            $massage='مصحول از علاقمندی شما حذف گردید !';
-        }else{
-            $favorite = mysqli_query($db," INSERT INTO favorite (user_id,product_id,miz) VALUES ('$user_id','$product_id','$table') ");
-            $massage =' محصول شما با موفقیت به علاقمندی ها اضافه شد! ';
+$type = isset($_GET['type']) ? (string) $_GET['type'] : 'POD SYSTEM';
+if (isset($_GET['brand'])) {
+    $brand = (string) $_GET['brand'];
+}
+$table = store_type_to_table($type);
+if ($table === '') {
+    store_redirect('404.php');
+}
+echo '<input type="hidden" id="type" value="' . e($type) . '">';
+echo '<input type="hidden" id="brand" value="' . e($brand) . '">';
+echo '<input type="hidden" id="sort" value="' . e($sort) . '">';
+
+$massage = '';
+if (isset($_GET['fav'])) {
+    if (store_is_logged_in()) {
+        $productId = (int) $_GET['fav'];
+        $userId = (string) store_user_id();
+        $check = mysqli_prepare($db, 'SELECT fav_id FROM favorite WHERE product_id = ? AND user_id = ? AND miz = ? LIMIT 1');
+        mysqli_stmt_bind_param($check, 'iss', $productId, $userId, $table);
+        mysqli_stmt_execute($check);
+        $checkRes = mysqli_stmt_get_result($check);
+        $bud = mysqli_fetch_assoc($checkRes);
+        mysqli_stmt_close($check);
+        if ($bud) {
+            $del = mysqli_prepare($db, 'DELETE FROM favorite WHERE product_id = ? AND user_id = ? AND miz = ?');
+            mysqli_stmt_bind_param($del, 'iss', $productId, $userId, $table);
+            mysqli_stmt_execute($del);
+            mysqli_stmt_close($del);
+            $massage = 'محصول از علاقه‌مندی‌های شما حذف شد.';
+        } else {
+            $ins = mysqli_prepare($db, 'INSERT INTO favorite (user_id, product_id, miz) VALUES (?, ?, ?)');
+            mysqli_stmt_bind_param($ins, 'sis', $userId, $productId, $table);
+            mysqli_stmt_execute($ins);
+            mysqli_stmt_close($ins);
+            $massage = 'محصول به علاقه‌مندی‌ها اضافه شد.';
         }
-        
-    }else{
-        $massage=' برای افزودن محصولات به علاقه مندی ها باید ابتدا ثبت نام کنید! ';
+    } else {
+        $massage = 'برای افزودن به علاقه‌مندی‌ها ابتدا وارد شوید.';
     }
-    
 }
 ?>
+
 <!doctype html>
 
 <html lang="en" dir="rtl">
@@ -786,56 +771,58 @@ if(isset($_GET['fav'])){
     <script src="./scripts/alert.js"></script>
     <script src="./scripts/app.js"></script>
     <script>
-        shopMain()
+        shopMain();
+        function currentSort() {
+            var el = document.getElementById('sort');
+            return el ? el.value : 'newest';
+        }
         function shopMain(){
             let type = document.getElementById('type').value;
             let brand = document.getElementById('brand').value;
-
+            let sort = currentSort();
             var xmlhttp = new XMLHttpRequest();
             xmlhttp.onreadystatechange = function() {
-            if (this.readyState == 4 && this.status == 200) {
-                let data =this.responseText;
-                document.getElementById('shopProducts').innerHTML = data;
-            }
-        };
-            xmlhttp.open("GET", "ajaxShopCard.php?type=" +type+ "&brand=" +brand, true);
+                if (this.readyState == 4 && this.status == 200) {
+                    document.getElementById('shopProducts').innerHTML = this.responseText;
+                }
+            };
+            xmlhttp.open("GET", "ajaxShopCard.php?type=" + encodeURIComponent(type) + "&brand=" + encodeURIComponent(brand) + "&sort=" + encodeURIComponent(sort), true);
             xmlhttp.send();
         }
-        function productFavorite(id){
-            
-        }
+        function productFavorite(id){}
         function alertFav(){
             alert("برای اضافه کردن محصولات به علاقمندی ها باید ابتدا اکانت بسازید");
         }
-        function addCard(){
-
-        }
+        function addCard(){}
         function shopFilters(filter){
-
             let type = document.getElementById('type').value;
-
+            document.getElementById('brand').value = filter;
             var xmlhttp = new XMLHttpRequest();
             xmlhttp.onreadystatechange = function() {
-            if (this.readyState == 4 && this.status == 200) {
-                let data =this.responseText;
-                document.getElementById('shopProducts').innerHTML = data;
-            }
-        };
-            xmlhttp.open("GET", "ajaxShopCard.php?type=" +type+ "&brand=" +filter, true);
+                if (this.readyState == 4 && this.status == 200) {
+                    document.getElementById('shopProducts').innerHTML = this.responseText;
+                }
+            };
+            xmlhttp.open("GET", "ajaxShopCard.php?type=" + encodeURIComponent(type) + "&brand=" + encodeURIComponent(filter) + "&sort=" + encodeURIComponent(currentSort()), true);
             xmlhttp.send();
-        }  
+        }
         function sourcePrice(src){
+            var sortEl = document.getElementById('sort');
             if(src == 'src1'){
                 let src1 = document.getElementById('src1');
                 let src2 = document.getElementById('src2');
                 src1.className = "text-blue-500";
                 src2.className = "text-gray-400";
+                if (sortEl) sortEl.value = 'price_asc';
+                shopMain();
             }
             if(src == 'src2'){
                 let src1 = document.getElementById('src1');
                 let src2 = document.getElementById('src2');
                 src1.className = "text-gray-400";
                 src2.className = "text-blue-500";
+                if (sortEl) sortEl.value = 'price_desc';
+                shopMain();
             }
             
         } 

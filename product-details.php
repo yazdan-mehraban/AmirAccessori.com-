@@ -1,6 +1,5 @@
-<?php
-require 'test.php';
-require_once 'product_options.php';
+﻿<?php
+require_once __DIR__ . '/includes/bootstrap.php';
 // بررسی وجود پارامترها
 if (!isset($_GET['id']) || !isset($_GET['type'])) {
     header("Location: 404.php");
@@ -54,17 +53,17 @@ if (!in_array($dul, $allowed_tables)) {
 }
 
 // گرفتن محصول
-$stmt = mysqli_query($db, "SELECT * FROM $dul WHERE id='$id' AND del='0' LIMIT 1");
-
-if (mysqli_num_rows($stmt) == 0) {
+$pstmt = mysqli_prepare($db, "SELECT * FROM `$dul` WHERE id = ? AND (del = 0 OR del = '0') LIMIT 1");
+mysqli_stmt_bind_param($pstmt, 'i', $id);
+mysqli_stmt_execute($pstmt);
+$stmt = mysqli_stmt_get_result($pstmt);
+if (!$stmt || mysqli_num_rows($stmt) == 0) {
     header("Location: 404.php");
     exit();
 }
 
-
-
 //--------
-$user_id = isset($_COOKIE['id']) ? $_COOKIE['id'] : '';
+$user_id = store_is_logged_in() ? (string) store_user_id() : '';
 $option_error = isset($_GET['option_error']) ? trim($_GET['option_error']) : '';
 
 ?>
@@ -76,7 +75,7 @@ $option_error = isset($_GET['option_error']) ? trim($_GET['option_error']) : '';
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>امیراکسسوری</title>
+    <title>جزئیات محصول | امیر اکسسوری</title>
     <link rel="stylesheet" href="./styles/app.css">
     <!-- link -->
     <link rel="stylesheet" href="./swiper/swiper.css">
@@ -112,8 +111,11 @@ $brand = $mahsul['brand'];
 $one = $mahsul['wat'];
 $two = $mahsul['makhzan'];
 $model = $mahsul['model'];
+$stock = isset($mahsul['stock']) ? (int) $mahsul['stock'] : 100;
 $product_list = isset($mahsul['list']) ? $mahsul['list'] : '';
 $option_ui = product_render_option_ui($dul, $product_list);
+$stockLabel = $stock < 1 ? 'ناموجود' : ('موجودی: ' . $stock);
+$addDisabled = $stock < 1 ? 'disabled' : '';
 ?>
     <main class="container">
         <!-- Breadcrumb -->
@@ -393,6 +395,7 @@ $option_ui = product_render_option_ui($dul, $product_list);
                     <p id="unitPrice" data-price="'.$final_price.'"  class="text-2xl font-DanaDemiBold">'.number_format($final_price).'</p>
                     <p class="">تومان</p>
                 </div>
+                <p class="text-sm '.($stock < 1 ? 'text-red-500' : 'text-gray-500').'">'.$stockLabel.'</p>
                 <button
                     class="w-full flex items-center justify-between gap-x-1 rounded-lg border border-gray-200 dark:border-white/20 py-2 px-3">
                     <svg class="w-6 h-6 increment text-green-600" onclick="increase()">
@@ -422,9 +425,9 @@ $option_ui = product_render_option_ui($dul, $product_list);
                 <input type="hidden" name="product_id" id="product_id" value="'.$id.'">
                 <input type="hidden" name="type" id="type" value="'.$type.'">
                 <input type="hidden" name="choice" id="formChoice" value="">
-                <button type="submit"
-                    class="w-full flex items-center gap-x-1 justify-center bg-blue-500 text-white hover:bg-blue-600 transition-all rounded-lg shadow py-2" id="add-to-cart">
-                    افزودن به سبد 
+                <button type="submit" '.$addDisabled.'
+                    class="w-full flex items-center gap-x-1 justify-center bg-blue-500 text-white hover:bg-blue-600 transition-all rounded-lg shadow py-2 disabled:opacity-50 disabled:cursor-not-allowed" id="add-to-cart">
+                    '.($stock < 1 ? 'ناموجود' : 'افزودن به سبد').'
                     <svg class="w-5 h-5">
                         <use href="#shopping-bag"></use>
                     </svg>

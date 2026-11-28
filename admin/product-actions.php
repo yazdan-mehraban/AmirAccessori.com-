@@ -31,8 +31,13 @@ function admin_save_product(mysqli $db, string $action): void
     $list = trim((string) ($_POST['list'] ?? ''));
     $price = (int) ($_POST['price'] ?? 0);
     $discount = (int) ($_POST['discount'] ?? 0);
+    $stock = (int) ($_POST['stock'] ?? 100);
     $image = trim((string) ($_POST['image'] ?? ''));
     $image2 = trim((string) ($_POST['image2'] ?? ''));
+
+    if ($stock < 0) {
+        $stock = 0;
+    }
 
     $errors = [];
     if ($title === '') {
@@ -60,12 +65,12 @@ function admin_save_product(mysqli $db, string $action): void
     if ($action === 'create') {
         if ($cat['has_list']) {
             $sql = "INSERT INTO `{$table}`
-                (`title`,`brand`,`model`,`wat`,`makhzan`,`list`,`price`,`%`,`image`,`image2`)
-                VALUES (?,?,?,?,?,?,?,?,?,?)";
+                (`title`,`brand`,`model`,`wat`,`makhzan`,`list`,`price`,`stock`,`%`,`image`,`image2`)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?)";
             $stmt = mysqli_prepare($db, $sql);
             mysqli_stmt_bind_param(
                 $stmt,
-                'ssssssiiss',
+                'ssssssiiiss',
                 $title,
                 $brand,
                 $model,
@@ -73,24 +78,26 @@ function admin_save_product(mysqli $db, string $action): void
                 $makhzan,
                 $list,
                 $price,
+                $stock,
                 $discount,
                 $image,
                 $image2
             );
         } else {
             $sql = "INSERT INTO `{$table}`
-                (`title`,`brand`,`model`,`wat`,`makhzan`,`price`,`%`,`image`,`image2`)
-                VALUES (?,?,?,?,?,?,?,?,?)";
+                (`title`,`brand`,`model`,`wat`,`makhzan`,`price`,`stock`,`%`,`image`,`image2`)
+                VALUES (?,?,?,?,?,?,?,?,?,?)";
             $stmt = mysqli_prepare($db, $sql);
             mysqli_stmt_bind_param(
                 $stmt,
-                'sssssiiss',
+                'sssssiiiss',
                 $title,
                 $brand,
                 $model,
                 $wat,
                 $makhzan,
                 $price,
+                $stock,
                 $discount,
                 $image,
                 $image2
@@ -110,12 +117,12 @@ function admin_save_product(mysqli $db, string $action): void
         if ($cat['has_list']) {
             $sql = "UPDATE `{$table}` SET
                 title=?, brand=?, model=?, wat=?, makhzan=?, list=?,
-                price=?, `%`=?, image=?, image2=?
+                price=?, stock=?, `%`=?, image=?, image2=?
                 WHERE id=?";
             $stmt = mysqli_prepare($db, $sql);
             mysqli_stmt_bind_param(
                 $stmt,
-                'ssssssiissi',
+                'ssssssiiissi',
                 $title,
                 $brand,
                 $model,
@@ -123,6 +130,7 @@ function admin_save_product(mysqli $db, string $action): void
                 $makhzan,
                 $list,
                 $price,
+                $stock,
                 $discount,
                 $image,
                 $image2,
@@ -131,18 +139,19 @@ function admin_save_product(mysqli $db, string $action): void
         } else {
             $sql = "UPDATE `{$table}` SET
                 title=?, brand=?, model=?, wat=?, makhzan=?,
-                price=?, `%`=?, image=?, image2=?
+                price=?, stock=?, `%`=?, image=?, image2=?
                 WHERE id=?";
             $stmt = mysqli_prepare($db, $sql);
             mysqli_stmt_bind_param(
                 $stmt,
-                'sssssiissi',
+                'sssssiiissi',
                 $title,
                 $brand,
                 $model,
                 $wat,
                 $makhzan,
                 $price,
+                $stock,
                 $discount,
                 $image,
                 $image2,

@@ -34,6 +34,7 @@ $values = [
     'list' => $product['list'] ?? '',
     'price' => $product['price'] ?? '',
     'discount' => $product['discount'] ?? '0',
+    'stock' => $product['stock'] ?? '100',
     'image' => $product['image'] ?? '',
     'image2' => $product['image2'] ?? '',
 ];
@@ -134,6 +135,11 @@ admin_layout_start($pageTitle, 'product-form.php');
                 <label for="discount">تخفیف (درصد)</label>
                 <input type="number" id="discount" name="discount" min="0" max="100" step="1" value="<?= e((string) $values['discount']) ?>">
                 <span class="hint">برای بدون تخفیف عدد ۰ را وارد کنید.</span>
+            </div>
+            <div class="field">
+                <label for="stock">موجودی انبار</label>
+                <input type="number" id="stock" name="stock" min="0" step="1" value="<?= e((string) $values['stock']) ?>">
+                <span class="hint">۰ یعنی ناموجود. موجودی هنگام ثبت سفارش کم می‌شود.</span>
             </div>
         </div>
     </div>

@@ -1,12 +1,8 @@
 <?php
-require('test.php');
-if(isset($_COOKIE['final'])){
-    $total_final = $_COOKIE['final'];
-    $total_price = $_COOKIE['price'];
-    $total_takhfif = $_COOKIE['takhfif'];
-
+if (!isset($db)) {
+    require_once __DIR__ . '/includes/bootstrap.php';
 }
-$ok=false;
+$ok = false;
 ?>
     <header class="header">
         <!-- Desktop -->

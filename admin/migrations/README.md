@@ -16,6 +16,18 @@ C:\xampp\mysql\bin\mysql.exe -u root amiraccessori < admin/migrations/001_price_
 
 The admin app also auto-creates this table on first visit to `bulk-prices.php` if missing.
 
+## 002 — ecommerce foundation
+
+Adds `stock` to all product tables and `order_code` / `unit_price` / `line_total` / `shipping_cost` on `sell`.
+
+Prefer letting the storefront bootstrap apply this safely:
+
+```bash
+C:\xampp\php\php.exe scripts/_schema_check.php
+```
+
+Or run `admin/migrations/002_ecommerce_foundation.sql` on **local** MySQL only (MariaDB 10.3.3+ for `IF NOT EXISTS` on columns).
+
 ## Product schema
 
 Existing product tables (`pods_products`, `vape_products`, etc.) are **intentionally unchanged**.  

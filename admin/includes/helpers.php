@@ -1,9 +1,11 @@
 <?php
 declare(strict_types=1);
 
-function e(?string $value): string
-{
-    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+if (!function_exists('e')) {
+    function e(?string $value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
 }
 
 function admin_redirect(string $path): void
@@ -119,7 +121,8 @@ function admin_fetch_products(mysqli $db, ?string $table = null, ?string $brand 
             $params[] = $brand;
         }
         $listCol = $hasList ? ', `list`' : ', NULL AS `list`';
-        $sql = "SELECT id, title, brand, model, wat, makhzan{$listCol}, price, `%` AS discount, image, image2, del
+        $sql = "SELECT id, title, brand, model, wat, makhzan{$listCol}, price, `%` AS discount, image, image2, del,
+                       COALESCE(stock, 100) AS stock
                 FROM `{$t}` WHERE {$where} ORDER BY id DESC";
         $stmt = mysqli_prepare($db, $sql);
         if ($types !== '') {
@@ -145,7 +148,8 @@ function admin_get_product(mysqli $db, string $table, int $id): ?array
     }
     $hasList = admin_category($table)['has_list'];
     $listCol = $hasList ? ', `list`' : ', NULL AS `list`';
-    $sql = "SELECT id, title, brand, model, wat, makhzan{$listCol}, price, `%` AS discount, image, image2, del
+    $sql = "SELECT id, title, brand, model, wat, makhzan{$listCol}, price, `%` AS discount, image, image2, del,
+                   COALESCE(stock, 100) AS stock
             FROM `{$table}` WHERE id = ? LIMIT 1";
     $stmt = mysqli_prepare($db, $sql);
     mysqli_stmt_bind_param($stmt, 'i', $id);

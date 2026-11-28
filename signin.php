@@ -1,31 +1,39 @@
 <?php
-include("test.php");
-$ok=false;
-$error='-';
-if (isset($_POST["namefull"])){
-  $namefull = $_POST['namefull'];
-  $email = $_POST['email'];
-  $phone = $_POST['phone'];
-  $date = $_POST['date'];
-if (strlen($namefull)<5 || strlen($namefull)>50 ){
-$error='نام و نام خانوادگی را درست وارد کنید.';
-}
-if (strlen($phone)<11 || strlen($phone)>11 ){
-    $error='شماره موبایل را درست وارد کنید ';
-}
-if (substr($phone,0,2) !='09'){
-    $error="شماره مبایل خود را با 09 شروع کنید ";
-}
-if ($error=='-'){
-  $sql = mysqli_query($db,"SELECT * FROM users WHERE phonenumber='$phone'");
-  if ($rows=mysqli_fetch_assoc($sql)){
-    $error = 'شخص دیگری قبلا با این شماره تلفن ثبت نام کرده است. لطفا با شماره تلفن دیگر امتحان کنید.';
-  }else{
-    $sql = mysqli_query($db,"INSERT INTO users (`name`,`email`,`phonenumber`,`date`) VALUES ('$namefull','$email','$phone','$date')");
-    $ok = true;
-  }
+require_once __DIR__ . '/includes/bootstrap.php';
+$ok = false;
+$error = '-';
+if (isset($_POST['namefull'])) {
+    store_require_csrf();
+    $namefull = trim((string) $_POST['namefull']);
+    $email = trim((string) ($_POST['email'] ?? ''));
+    $phone = trim((string) $_POST['phone']);
+    $date = trim((string) ($_POST['date'] ?? ''));
+    // Default login code for new accounts (historical OTP-style int pass)
+    $pass = random_int(10000, 99999);
 
-}
+    if (strlen($namefull) < 5 || strlen($namefull) > 50) {
+        $error = 'نام و نام خانوادگی را درست وارد کنید.';
+    } elseif (strlen($phone) !== 11) {
+        $error = 'شماره موبایل را درست وارد کنید ';
+    } elseif (substr($phone, 0, 2) !== '09') {
+        $error = 'شماره مبایل خود را با 09 شروع کنید ';
+    } else {
+        $chk = mysqli_prepare($db, 'SELECT id FROM users WHERE phonenumber = ? LIMIT 1');
+        mysqli_stmt_bind_param($chk, 's', $phone);
+        mysqli_stmt_execute($chk);
+        $chkRes = mysqli_stmt_get_result($chk);
+        if (mysqli_fetch_assoc($chkRes)) {
+            $error = 'شخص دیگری قبلا با این شماره تلفن ثبت نام کرده است. لطفا با شماره تلفن دیگر امتحان کنید.';
+        } else {
+            $ins = mysqli_prepare($db, 'INSERT INTO users (`name`,`email`,`pass`,`phonenumber`,`date`) VALUES (?,?,?,?,?)');
+            mysqli_stmt_bind_param($ins, 'ssiss', $namefull, $email, $pass, $phone, $date);
+            mysqli_stmt_execute($ins);
+            mysqli_stmt_close($ins);
+            $_SESSION['signup_pass_hint'] = $pass;
+            $ok = true;
+        }
+        mysqli_stmt_close($chk);
+    }
 }
 ?>
 
@@ -105,6 +113,7 @@ if ($error=='-'){
                 <h2 class="font-DanaMedium text-lg">اطلاعات حساب کاربری</h2>
                 </div>
                <form class="mt-5 grid grid-cols-12 gap-5 child:col-span-12 child:lg:col-span-6" action="signin.php" method="POST">
+                <?= store_csrf_field() ?>
                 <!-- ITEM -->
                  <div>
                     <label for="namefull" class="block text-sm font-DanaMedium text-gray-500 dark:text-gray-300">
@@ -167,18 +176,21 @@ if ($error=='-'){
                </div>
                <?php
         if ($ok){
-        echo ' 
-        <div class="alert alert-success text-center">
-        پنل کاربری شما با موفقیت ایجاد شد 
-        </div>  
-        <meta http-equiv="refresh" content="2; url=login.php">
+        $hint = isset($_SESSION['signup_pass_hint']) ? (int) $_SESSION['signup_pass_hint'] : 0;
+        unset($_SESSION['signup_pass_hint']);
+        echo '
+        <div class="alert alert-success text-center space-y-2">
+        <p>پنل کاربری شما با موفقیت ایجاد شد</p>
+        <p class="text-sm">کد ورود شما: <strong dir="ltr">' . e((string) $hint) . '</strong></p>
+        <p class="text-xs text-gray-500">این کد را برای ورود نگه دارید (تا راه‌اندازی پیامک)</p>
+        </div>
+        <meta http-equiv="refresh" content="6; url=login.php">
         ';
-        
-        }else{
-                echo ' 
+        }elseif ($error !== '-'){
+                echo '
                 <p class="text-error">
-                '.$error.'
-                </p>  
+                '.e($error).'
+                </p>
                 ';
         }
        ?>

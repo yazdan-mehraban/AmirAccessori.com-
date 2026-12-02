@@ -18,15 +18,26 @@ The admin app also auto-creates this table on first visit to `bulk-prices.php` i
 
 ## 002 — ecommerce foundation
 
-Adds `stock` to all product tables and `order_code` / `unit_price` / `line_total` / `shipping_cost` on `sell`.
+Adds `stock` to all product tables, `order_code` / `unit_price` / `line_total` / `shipping_cost` / `choice` on `sell`, and `choice` on `sabad`.
 
-Prefer letting the storefront bootstrap apply this safely:
+Prefer letting the storefront/admin bootstrap apply this safely:
 
 ```bash
 C:\xampp\php\php.exe scripts/_schema_check.php
 ```
 
 Or run `admin/migrations/002_ecommerce_foundation.sql` on **local** MySQL only (MariaDB 10.3.3+ for `IF NOT EXISTS` on columns).
+
+### Pre-deploy checklist (mandatory)
+
+1. Work against a **local** DB copy only — never point `includes/db.php` or `admin/includes/db.php` at production while developing.
+2. Import a fresh production dump into local `amiraccessori` if you need realistic data.
+3. Run `scripts/_schema_check.php` (or migration `001` + `002`) and confirm `stock`, `order_code`, `unit_price`, `line_total`, `shipping_cost`, and `choice` exist.
+4. Confirm product images exist under `images/products/`.
+5. Smoke-test storefront: home, shop, product detail, cart, checkout, payment confirm, dashboard.
+6. Smoke-test admin: login, products list/create/edit, bulk prices (with explicit selection), orders status update, uploads.
+7. Run PHP lint across changed files before uploading to Hostiran.
+8. Upload code only after local verification; apply schema via the PHP bootstrap path on first request (preferred) rather than risky manual ALTERs on live unless you have a backup.
 
 ## Product schema
 

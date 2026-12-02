@@ -1,9 +1,11 @@
 <?php
-require('test.php');
+require_once __DIR__ . '/includes/bootstrap.php';
 include('jdf.php');
+store_require_login();
+$user = store_current_user();
+$user_id = (string) $user['id'];
 $shamsy = jdate('l j F Y');
-date_default_timezone_set("Asia/Tehran");
-$date = jdate("Y/m/d");
+$date = jdate('Y/m/d');
 ?>
 <!doctype html>
 <html lang="en" dir="rtl">
@@ -41,13 +43,13 @@ $date = jdate("Y/m/d");
     </header>
 <?php include('sidemenu.php'); ?>
 <?php
-$user_id=$_COOKIE['id'];
-$sql = mysqli_query($db, " SELECT * FROM sell WHERE user_id='$user_id' ");
-$i = 0;
-while($order=mysqli_fetch_assoc($sql)){
-    $i++;
-}
-$class=" ";
+$orderCountStmt = mysqli_prepare($db, 'SELECT COUNT(*) AS c FROM sell WHERE user_id = ?');
+mysqli_stmt_bind_param($orderCountStmt, 's', $user_id);
+mysqli_stmt_execute($orderCountStmt);
+$orderCountRes = mysqli_stmt_get_result($orderCountStmt);
+$i = (int) (mysqli_fetch_assoc($orderCountRes)['c'] ?? 0);
+mysqli_stmt_close($orderCountStmt);
+$class = ' ';
 ?>
                <div class="grid grid-cols-12 child:col-span-12 mt-5 lg:mt-0 md:child:col-span-4 gap-4 child:rounded-lg child:bg-white child:dark:bg-gray-800 child:w-full child:flex
                child:shadow child:p-4">
@@ -107,50 +109,65 @@ $class=" ";
                         </thead>
                             <tbody>
                                 <?php
-                                $sql2 = mysqli_query($db," SELECT * FROM sell GROUP BY miz ");
-                                while($miz=mysqli_fetch_assoc($sql2)){
-                                    $table=$miz['miz'];
-                                    $sql3 = mysqli_query($db," SELECT * FROM `sell` LEFT JOIN `$table` ON `sell`.product_id=`$table`.id WHERE miz='$table' AND user_id='$user_id'  LIMIT 3  ");
-                                    while($item=mysqli_fetch_assoc($sql3)){
-                                        $title = $item['title'];
-                                        $pdate = $item['date'];
-                                        $price = $item['price'];
-                                        $darsad = $item['%'];
-                                        $tedad = $item['tedad'];
-                                        $situation = $item['vazeyat'];
-                                        $img = $item['image'];
-                                        $final_price = $price * (1-($darsad/100));
-                                        if($situation=="در انتظار پرداخت"){
-                                            $class= "px-6 py-5 text-yellow-500 font-DanaDemiBold";
-                                        }elseif($situation=="لغو شده"){
-                                            $class= "px-6 py-5 text-red-500 font-DanaDemiBold";
-                                        }elseif($situation=="پرداخت شده"){
-                                            $class= "px-6 py-5 text-green-500 font-DanaDemiBold";
+                                $recentStmt = mysqli_prepare(
+                                    $db,
+                                    'SELECT sell_id, product_id, miz, tedad, unit_price, line_total, vazeyat, sell_date, choice
+                                     FROM sell WHERE user_id = ? ORDER BY sell_id DESC LIMIT 6'
+                                );
+                                mysqli_stmt_bind_param($recentStmt, 's', $user_id);
+                                mysqli_stmt_execute($recentStmt);
+                                $recentRes = mysqli_stmt_get_result($recentStmt);
+                                while ($item = mysqli_fetch_assoc($recentRes)) {
+                                    $table = (string) $item['miz'];
+                                    if (!store_is_valid_product_table($table)) {
+                                        continue;
+                                    }
+                                    $product = store_get_product($db, $table, (int) $item['product_id'], false);
+                                    $title = $product ? (string) $product['title'] : 'محصول';
+                                    $img = $product ? (string) $product['image'] : '';
+                                    $pdate = (string) ($item['sell_date'] ?? '');
+                                    $tedad = (int) $item['tedad'];
+                                    $situation = (string) $item['vazeyat'];
+                                    $final_price = (int) ($item['line_total'] ?? 0);
+                                    if ($final_price < 1) {
+                                        $unit = (int) ($item['unit_price'] ?? 0);
+                                        if ($unit < 1 && $product) {
+                                            $unit = (int) $product['unit_price'];
                                         }
-                                        echo '
+                                        $final_price = $unit * $tedad;
+                                    }
+                                    if ($situation === 'در انتظار پرداخت') {
+                                        $class = 'px-6 py-5 text-yellow-500 font-DanaDemiBold';
+                                    } elseif ($situation === 'لغو شده') {
+                                        $class = 'px-6 py-5 text-red-500 font-DanaDemiBold';
+                                    } elseif ($situation === 'پرداخت شده' || $situation === 'تحویل شده' || $situation === 'در حال ارسال') {
+                                        $class = 'px-6 py-5 text-green-500 font-DanaDemiBold';
+                                    } else {
+                                        $class = 'px-6 py-5';
+                                    }
+                                    echo '
                                         <tr class="bg-white border-b cursor-pointer dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-all">
                                     <th scope="row"
                                         class="px-6 py-5 font-medium text-gray-900 whitespace-nowrap dark:text-white flex items-center gap-x-2">
-                                            <img class="w-10 object-cover" src="./images/products/'.$img.'" alt="">
-                                        '.$title.'
+                                            <img class="w-10 object-cover" src="./images/products/' . e($img) . '" alt="">
+                                        ' . e($title) . '
                                         </th>
                                     <td class="px-6 py-5">
-                                               '.$pdate.' 
+                                               ' . e($pdate) . '
                                     </td>
                                     <td class="px-6 py-5">
-                                        '.number_format($final_price).'
+                                        ' . number_format($final_price) . '
                                     </td>
                                     <td class="px-6 py-5">
-                                        '.$tedad.' عدد
+                                        ' . $tedad . ' عدد
                                     </td>
-                                    <td class="'.$class.'">
-                                                '.$situation.'
+                                    <td class="' . e($class) . '">
+                                                ' . e($situation) . '
                                     </td>
                                 </tr>
                                         ';
-                                    }
                                 }
-
+                                mysqli_stmt_close($recentStmt);
                                 ?>
                                 
                                 
@@ -173,13 +190,15 @@ $class=" ";
                 </div>
                 <ul class="mt-5 space-y-3">
                     <?php
-                    $user_id=$_COOKIE['id'];
-                    $sql = mysqli_query($db," SELECT * FROM `address` WHERE user_id='$user_id' LIMIT 2");
-                    while($rows=mysqli_fetch_assoc($sql)){
-                        $shahr =$rows['shahr'];
-                        $ostan =$rows['ostan'];
-                        $postalcode =$rows['postalcode'];
-                        $address =$rows['houseaddress'];
+                    $addrStmt = mysqli_prepare($db, 'SELECT shahr, ostan, postalcode, houseaddress FROM address WHERE user_id = ? LIMIT 2');
+                    mysqli_stmt_bind_param($addrStmt, 's', $user_id);
+                    mysqli_stmt_execute($addrStmt);
+                    $addrRes = mysqli_stmt_get_result($addrStmt);
+                    while ($rows = mysqli_fetch_assoc($addrRes)) {
+                        $shahr = (string) $rows['shahr'];
+                        $ostan = (string) $rows['ostan'];
+                        $postalcode = (string) $rows['postalcode'];
+                        $address = (string) $rows['houseaddress'];
                         echo '
                             <li class="relative w-full border border-blue-300 dark:border-blue-400 p-4 rounded-lg">
                                 <span href="#" class="flex items-center gap-x-1 text-blue-500 dark:text-blue-400">
@@ -189,10 +208,10 @@ $class=" ";
                                     <h2 class="font-DanaMedium">نام آدرس</h2>
                                 </span>
                                 <div class="space-y-1.5 text-gray-600 dark:text-gray-300 mt-3 mr-2">
-                                <p> استان: '.$ostan.' شهر : '.$shahr.'</p>
-                                    <p>'.$address.'</p>
-                                <p>کد پستی: '.$postalcode.'</p>
-                                <p>گیرنده: '.$_COOKIE['namefull'].'</p>
+                                <p> استان: ' . e($ostan) . ' شهر : ' . e($shahr) . '</p>
+                                    <p>' . e($address) . '</p>
+                                <p>کد پستی: ' . e($postalcode) . '</p>
+                                <p>گیرنده: ' . e($user['name']) . '</p>
                                 </div>
                                 <span class="absolute left-4 bottom-3 flex items-center gap-x-4 child:cursor-pointer">
                                     <svg class="size-6 text-blue-500">
@@ -205,7 +224,7 @@ $class=" ";
                             </li>
                         ';
                     }
-
+                    mysqli_stmt_close($addrStmt);
                 ?>
                 </ul>
                </div>

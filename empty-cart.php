@@ -1,3 +1,6 @@
+<?php
+require_once __DIR__ . '/includes/bootstrap.php';
+?>
 <!doctype html>
 <html lang="en" dir="rtl">
 
@@ -65,7 +68,7 @@
             <h1 class="font-DanaDemiBold text-gray-700 dark:text-gray-300 text-2xl mt-2">
                 سبد خرید شما خالی است!
             </h1>
-            <a  class="flex items-center justify-center w-fit text-sky-500" href="./podshop.php">
+            <a  class="flex items-center justify-center w-fit text-sky-500" href="./shop.php">
                 مشاهده فروشگاه
                  <svg class="size-4 mb-0.5">
                     <use href="#chevron-left" />

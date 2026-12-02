@@ -100,7 +100,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'preview' || $action === 'apply') {
         foreach ($candidates as $p) {
             $key = $p['table'] . '|' . $p['id'];
-            if ($selectedMap && !isset($selectedMap[$key])) {
+            // Require an explicit selection — empty selection must NOT update all products.
+            if (!isset($selectedMap[$key])) {
                 continue;
             }
             $old = (int) $p['price'];
@@ -272,7 +273,7 @@ admin_layout_start('تغییر قیمت گروهی', 'bulk-prices.php');
                 <h2 style="font-size:1rem;margin:0"><?= $step === 'preview' ? 'پیش‌نمایش' : 'انتخاب محصولات' ?></h2>
                 <?php if ($step !== 'preview'): ?>
                     <label style="font-size:0.85rem;color:var(--aa-muted)">
-                        <input type="checkbox" id="selectAll"> انتخاب همه موارد لیست
+                        <input type="checkbox" class="select-all-products"> انتخاب همه موارد لیست
                     </label>
                 <?php endif; ?>
             </div>
@@ -335,7 +336,7 @@ admin_layout_start('تغییر قیمت گروهی', 'bulk-prices.php');
             if ($all): ?>
                 <div class="panel-header" style="padding:0;margin:1rem 0 0.75rem">
                     <h2 style="font-size:1rem;margin:0">یا از همه محصولات انتخاب کنید</h2>
-                    <label style="font-size:0.85rem;color:var(--aa-muted)"><input type="checkbox" id="selectAll"> انتخاب همه</label>
+                    <label style="font-size:0.85rem;color:var(--aa-muted)"><input type="checkbox" class="select-all-products"> انتخاب همه</label>
                 </div>
                 <div class="table-wrap" style="max-height:360px;overflow:auto">
                     <table class="data">
@@ -408,9 +409,12 @@ admin_layout_start('تغییر قیمت گروهی', 'bulk-prices.php');
 <?php endif; ?>
 
 <script>
-document.getElementById('selectAll') && document.getElementById('selectAll').addEventListener('change', function () {
-  var checked = this.checked;
-  document.querySelectorAll('.prod-check').forEach(function (cb) { cb.checked = checked; });
+document.querySelectorAll('.select-all-products').forEach(function (el) {
+  el.addEventListener('change', function () {
+    var checked = this.checked;
+    document.querySelectorAll('.prod-check').forEach(function (cb) { cb.checked = checked; });
+    document.querySelectorAll('.select-all-products').forEach(function (other) { other.checked = checked; });
+  });
 });
 </script>
 

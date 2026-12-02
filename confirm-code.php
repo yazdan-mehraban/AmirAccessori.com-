@@ -215,12 +215,12 @@ if(store_attempt_login($db, $final_number, $final)){
       </div>
       <div class="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
         <p class="mb-2 text-gray-800 dark:text-gray-100 font-DanaMedium text-lg"> کد وارد شده اشتباه است  </p>
-        <form id="otp-form" action="confirm-code.php" method="POST">
+        <form id="otp-form" action="confirm-code.php?shomare=' . urlencode($final_number) . '" method="POST">
           <label for="email" class="block text-sm/6 font-medium text-gray-500 dark:text-gray-300">
             لطفا آن را به درستی وارد کنید 
           </label>
           <div dir="ltr" class="flex items-center justify-between gap-4 mt-5">
-            <input type="hidden"  name="shomaremobile" value='.$final_number.'/>
+            <input type="hidden" name="shomaremobile" value="' . e($final_number) . '"/>
             <input type="text" class="otp-input" pattern="\d*" maxlength="1" name="code1" />
             <input type="text" class="otp-input" maxlength="1" name="code2"/>
             <input type="text" class="otp-input " maxlength="1" name="code3"/>

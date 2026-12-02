@@ -1,3 +1,9 @@
+<?php
+require_once __DIR__ . '/includes/bootstrap.php';
+store_require_login();
+$user = store_current_user();
+$user_id = (string) $user['id'];
+?>
 <!doctype html>
 <html lang="en" dir="rtl">
 
@@ -49,13 +55,15 @@
                 </div>
                <ul class="mt-5 space-y-3">
                 <?php
-                    $user_id=$_COOKIE['id'];
-                    $sql = mysqli_query($db," SELECT * FROM `address` WHERE user_id='$user_id'");
-                    while($rows=mysqli_fetch_assoc($sql)){
-                        $shahr =$rows['shahr'];
-                        $ostan =$rows['ostan'];
-                        $postalcode =$rows['postalcode'];
-                        $address =$rows['houseaddress'];
+                    $addrStmt = mysqli_prepare($db, 'SELECT shahr, ostan, postalcode, houseaddress FROM address WHERE user_id = ?');
+                    mysqli_stmt_bind_param($addrStmt, 's', $user_id);
+                    mysqli_stmt_execute($addrStmt);
+                    $addrRes = mysqli_stmt_get_result($addrStmt);
+                    while ($rows = mysqli_fetch_assoc($addrRes)) {
+                        $shahr = (string) $rows['shahr'];
+                        $ostan = (string) $rows['ostan'];
+                        $postalcode = (string) $rows['postalcode'];
+                        $address = (string) $rows['houseaddress'];
                         echo '
                             <li class="relative w-full border border-blue-300 dark:border-blue-400 p-4 rounded-lg">
                                 <span href="#" class="flex items-center gap-x-1 text-blue-500 dark:text-blue-400">
@@ -65,10 +73,10 @@
                                     <h2 class="font-DanaMedium">نام آدرس</h2>
                                 </span>
                                 <div class="space-y-1.5 text-gray-600 dark:text-gray-300 mt-3 mr-2">
-                                <p> استان: '.$ostan.' شهر : '.$shahr.'</p>
-                                    <p>'.$address.'</p>
-                                <p>کد پستی: '.$postalcode.'</p>
-                                <p>گیرنده: '.$_COOKIE['namefull'].'</p>
+                                <p> استان: ' . e($ostan) . ' شهر : ' . e($shahr) . '</p>
+                                    <p>' . e($address) . '</p>
+                                <p>کد پستی: ' . e($postalcode) . '</p>
+                                <p>گیرنده: ' . e($user['name']) . '</p>
                                 </div>
                                 <span class="absolute left-4 bottom-3 flex items-center gap-x-4 child:cursor-pointer">
                                     <svg class="size-6 text-blue-500">
@@ -81,7 +89,7 @@
                             </li>
                         ';
                     }
-
+                    mysqli_stmt_close($addrStmt);
                 ?>
                     
                     

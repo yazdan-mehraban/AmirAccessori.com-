@@ -219,7 +219,7 @@ $addDisabled = $stock < 1 ? 'disabled' : '';
                     <!-- INFOS -->
                     <div class="w-full md:w-3/4 flex flex-col gap-y-7">
                         <div class="flex items-center justify-between">
-                            <a href="podshop.php" class="font-DanaMedium text-sky-400">'.$type.'</a>
+                            <a href="shop.php?type=' . urlencode($type) . '" class="font-DanaMedium text-sky-400">'.$type.'</a>
                             
                         </div>
                         <!-- MOBILE SLIDER -->
@@ -288,7 +288,7 @@ $addDisabled = $stock < 1 ? 'disabled' : '';
                             </div>
                         </div>
                         ';
-                        }elseif($dul=='salt_products' || $dul=='juic_product'){
+                        }elseif($dul=='salt_products' || $dul=='juice_products'){
                             echo '
                         <!-- Features Box  -->
                         <div class="w-full flex flex-col gap-y-4">
@@ -495,18 +495,28 @@ $addDisabled = $stock < 1 ? 'disabled' : '';
             <div class="swiper BestSelling mt-5 w-full">
                 <div class="swiper-wrapper py-5">
                     <!-- PRODUCT ITEM -->
-                     <?php 
-             
-                    $kir = mysqli_query($db," SELECT * FROM $dul WHERE del='0' AND id!='$id'  limit 6");
-                    
-                    while ($row=mysqli_fetch_assoc($kir)){
+                     <?php
+                    $relatedId = $id;
+                    $relatedStmt = mysqli_prepare(
+                        $db,
+                        "SELECT id, title, `%` AS discount, price, image, image2
+                         FROM `{$dul}`
+                         WHERE " . store_active_del_sql() . " AND id != ?
+                         ORDER BY id DESC
+                         LIMIT 6"
+                    );
+                    mysqli_stmt_bind_param($relatedStmt, 'i', $relatedId);
+                    mysqli_stmt_execute($relatedStmt);
+                    $kir = mysqli_stmt_get_result($relatedStmt);
+
+                    while ($row = mysqli_fetch_assoc($kir)) {
                         $id = $row['id'];
-                        $name=$row['title'];
-                        $takhfif = $row['%'];
+                        $name = $row['title'];
+                        $takhfif = $row['discount'];
                         $price = $row['price'];
                         $img1 = $row['image'];
                         $img2 = $row['image2'];
-                        $final_price = $price * (1 - ($takhfif / 100));
+                        $final_price = store_product_unit_price((int) $price, (int) $takhfif);
                     
 
              echo '
@@ -546,7 +556,7 @@ $addDisabled = $stock < 1 ? 'disabled' : '';
                                 </div>
                             </div>
                             <!-- badge offer -->
-                            <span class="product-card_badge">'.$row['%'].'% تخفیف‌</س>
+                            <span class="product-card_badge">' . (int) $takhfif . '% تخفیف‌</span>
                         </div>
                         <!-- product img -->
                         <a href="product-details.php?type='.$type.'&id='.$id.'">
@@ -586,7 +596,9 @@ $addDisabled = $stock < 1 ? 'disabled' : '';
                             </div>
                         </div>
                     </div>
-                    ';}
+                    ';
+                    }
+                    mysqli_stmt_close($relatedStmt);
                     ?>
                     
                     

@@ -179,3 +179,19 @@ function store_decrement_stock(mysqli $db, string $table, int $productId, int $q
     mysqli_stmt_execute($stmt);
     mysqli_stmt_close($stmt);
 }
+
+function store_increment_stock(mysqli $db, string $table, int $productId, int $qty): void
+{
+    if (!store_has_stock_column($db, $table) || $qty < 1) {
+        return;
+    }
+    $stmt = mysqli_prepare($db, "UPDATE `{$table}` SET stock = stock + ? WHERE id = ?");
+    mysqli_stmt_bind_param($stmt, 'ii', $qty, $productId);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+}
+
+function store_status_consumes_stock(string $status): bool
+{
+    return in_array($status, ['پرداخت شده', 'در حال ارسال', 'تحویل شده'], true);
+}

@@ -1,10 +1,19 @@
 <?php
-require('test.php');
-if(isset($_GET['del'])){
-    $del = $_GET['del'];
-    $delete=mysqli_query($db," DELETE FROM favorite WHERE fav_id='$del' ");
-}
+require_once __DIR__ . '/includes/bootstrap.php';
+store_require_login();
+$user = store_current_user();
+$user_id = (string) $user['id'];
 
+if (isset($_GET['del'])) {
+    $del = (int) $_GET['del'];
+    if ($del > 0) {
+        $deleteStmt = mysqli_prepare($db, 'DELETE FROM favorite WHERE fav_id = ? AND user_id = ?');
+        mysqli_stmt_bind_param($deleteStmt, 'is', $del, $user_id);
+        mysqli_stmt_execute($deleteStmt);
+        mysqli_stmt_close($deleteStmt);
+    }
+    store_redirect('dashboard-favorite.php');
+}
 ?>
 <!doctype html>
 <html lang="en" dir="rtl">
@@ -53,46 +62,29 @@ if(isset($_GET['del'])){
               <div class="grid grid-cols-1 xxs:grid-cols-2 xs:grid-cols-2 sm:grid-cols-2 xl:grid-cols-3 gap-3 xs:gap-2 sm:gap-4 mt-5 ">
 
                         <?php
-                        $sql2 = mysqli_query($db,"SELECT * FROM favorite GROUP BY miz");
-                        while($miz=mysqli_fetch_assoc($sql2)){
-                            $table = $miz['miz'];
-                            $sql3 = mysqli_query($db,"SELECT * FROM favorite LEFT JOIN $table ON favorite.product_id=$table.id WHERE miz='$table' AND user_id='$user_id'");
-                            while($product=mysqli_fetch_assoc($sql3)){
-                                switch($table){
-                                    case 'pods_products';
-                                        $type = 'POD SYSTEM';
-                                        break;
-                                    case 'podmod_products';
-                                        $type = 'POD MOD';
-                                        break;
-                                    case 'vape_products';
-                                        $type = 'VAPE';
-                                        break;
-                                    case 'IQOS';
-                                        $table = 'iqos_products';
-                                        break;
-                                    case 'COIL';
-                                        $table = 'coil_products';
-                                        break;
-                                    case 'juice_products';
-                                        $type = 'juice';
-                                        break;
-                                    case 'podekbar_products';
-                                        $type = 'podyekbar';
-                                        break;
-                                    case 'salt_products';
-                                        $type = 'NIC SALT';
-                                        break;
-                                }
-                                $product_id=$product['id'];
-                                $title = $product['title'];
-                                $price = $product['price'];
-                                $darsad = $product['%'];
-                                $image = $product['image'];
-                                $image2 = $product['image2'];
-                                $fav_id= $product['fav_id'];
-                                $final_price = $price * (1 - ($darsad / 100));
-                                echo '
+                        $favStmt = mysqli_prepare($db, 'SELECT fav_id, product_id, miz FROM favorite WHERE user_id = ? ORDER BY fav_id DESC');
+                        mysqli_stmt_bind_param($favStmt, 's', $user_id);
+                        mysqli_stmt_execute($favStmt);
+                        $favRes = mysqli_stmt_get_result($favStmt);
+                        while ($fav = mysqli_fetch_assoc($favRes)) {
+                            $table = (string) $fav['miz'];
+                            if (!store_is_valid_product_table($table)) {
+                                continue;
+                            }
+                            $product = store_get_product($db, $table, (int) $fav['product_id'], false);
+                            if (!$product) {
+                                continue;
+                            }
+                            $type = store_table_to_type($table);
+                            $product_id = (int) $product['id'];
+                            $title = (string) $product['title'];
+                            $price = (int) $product['price'];
+                            $darsad = (int) $product['discount'];
+                            $image = (string) $product['image'];
+                            $image2 = (string) $product['image2'];
+                            $fav_id = (int) $fav['fav_id'];
+                            $final_price = store_product_unit_price($price, $darsad);
+                            echo '
                     <!-- PRODUCT ITEM -->
                     <div class=" product-card group">
                         <!-- product header -->
@@ -110,11 +102,11 @@ if(isset($_GET['del'])){
                                 </div>
                                 <div class="tooltip">
                                     <button class="rounded-full p-1.5 app-border app-hover" style="background-color:red;">
-                                    <a href="dashboard-favorite.php?del='.$fav_id.'">
+                                    <a href="dashboard-favorite.php?del=' . (int) $fav_id . '">
                                         <svg class="size-4">
                                             <use href="#heart"></use>
                                         </svg>
-                                    <a>
+                                    </a>
                                     </button>
                                     <div class="tooltiptext">
                                         علاقه مندی
@@ -133,16 +125,16 @@ if(isset($_GET['del'])){
                             </div>
                             
                         </div>
-                                <a href="product-details.php?id='.$product_id.'&type='.$type.'">
-                            <img class="product-card_img group-hover:opacity-0 absolute" src="./images/products/'.$image.'"
+                                <a href="product-details.php?id=' . (int) $product_id . '&type=' . urlencode($type) . '">
+                            <img class="product-card_img group-hover:opacity-0 absolute" src="./images/products/' . e($image) . '"
                                 alt="">
                             <img class="product-card_img opacity-0 group-hover:opacity-100"
-                                src="./images/products/'.$image2.'" alt="">
+                                src="./images/products/' . e($image2) . '" alt="">
                         </a>
                         <!--  product footer -->
                         <div class="space-y-2">
-                            <a href="product-details.php?id='.$product_id.'&type='.$type.'" class="product-card_link">
-                                '.$title.'
+                            <a href="product-details.php?id=' . (int) $product_id . '&type=' . urlencode($type) . '" class="product-card_link">
+                                ' . e($title) . '
                             </a>
                             <!-- Rate and Price -->
                             <div class="product-card_price-wrapper">
@@ -163,8 +155,8 @@ if(isset($_GET['del'])){
                                 </div>
                                 <!-- Price -->
                                 <div class="product-card_price">
-                                    <del>'.$price.' <h6>تومان</h6></del>
-                                    <p>'.$final_price.'</p>
+                                    <del>' . number_format($price) . ' <h6>تومان</h6></del>
+                                    <p>' . number_format($final_price) . '</p>
                                     <span>تومان</span>
                                 </div>
                             </div>
@@ -172,8 +164,8 @@ if(isset($_GET['del'])){
                    </div>
                     
                                 ';
-                            }
                         }
+                        mysqli_stmt_close($favStmt);
                         ?>
                         
                         

@@ -31,7 +31,7 @@
                                 <a href="index.php">صفحه اصلی</a>
                             </li>
                             <li>
-                                <a href="podshop.php">فروشگاه</a>
+                                <a href="shop.php">فروشگاه</a>
                             </li>
                             <li>
                                 <a href="contact-us.php">تماس با ما </a>

@@ -108,11 +108,11 @@ admin_layout_start($pageTitle, 'product-form.php');
         <div class="form-grid">
             <div class="field">
                 <label for="wat"><?= e($cat['slot1_label']) ?></label>
-                <input type="text" id="wat" name="wat" maxlength="100" value="<?= e((string) $values['wat']) ?>">
+                <input type="text" id="wat" name="wat" maxlength="20" value="<?= e((string) $values['wat']) ?>">
             </div>
             <div class="field">
                 <label for="makhzan"><?= e($cat['slot2_label']) ?></label>
-                <input type="text" id="makhzan" name="makhzan" maxlength="100" value="<?= e((string) $values['makhzan']) ?>">
+                <input type="text" id="makhzan" name="makhzan" maxlength="20" value="<?= e((string) $values['makhzan']) ?>">
             </div>
             <?php if ($cat['has_list']): ?>
                 <div class="field full">

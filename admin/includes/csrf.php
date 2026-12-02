@@ -25,7 +25,7 @@ function admin_csrf_verify(?string $token): bool
 function admin_require_csrf(): void
 {
     $token = $_POST['csrf_token'] ?? '';
-    if (!admin_csrf_verify($token)) {
+    if (!is_string($token) || !admin_csrf_verify($token)) {
         http_response_code(403);
         exit('توکن امنیتی نامعتبر است. لطفاً بازگردید و دوباره تلاش کنید.');
     }

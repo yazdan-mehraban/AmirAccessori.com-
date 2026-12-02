@@ -121,10 +121,10 @@ function product_color_meta($value) {
 }
 
 function product_normalize_option_key($value) {
-    $value = trim(mb_strtolower($value, 'UTF-8'));
+    $value = trim(mb_strtolower((string) $value, 'UTF-8'));
     $value = str_replace(['Ω', 'ω', 'ohm'], '', $value);
     $value = preg_replace('/\s+/', ' ', $value);
-    return trim($value);
+    return trim((string) $value);
 }
 
 function product_format_option_label($kind, $value) {
@@ -172,7 +172,8 @@ function product_validate_choice($db, $table, $productId, $choice) {
     }
 
     $productId = intval($productId);
-    $stmt = mysqli_prepare($db, "SELECT `list` FROM `$table` WHERE id = ? AND del = '0' LIMIT 1");
+    $activeDel = "(del = 0 OR del = '0')";
+    $stmt = mysqli_prepare($db, "SELECT `list` FROM `$table` WHERE id = ? AND {$activeDel} LIMIT 1");
     if (!$stmt) {
         return ['ok' => false, 'choice' => '', 'error' => 'خطای سرور در اعتبارسنجی محصول'];
     }
@@ -188,7 +189,8 @@ function product_validate_choice($db, $table, $productId, $choice) {
 
     $options = product_parse_option_list($row['list']);
     if (count($options) === 0) {
-        return ['ok' => false, 'choice' => '', 'error' => 'برای این محصول گزینه‌ای تعریف نشده است'];
+        // Product belongs to an option-capable table but has no configured choices.
+        return ['ok' => true, 'choice' => '', 'error' => null];
     }
 
     $choice = is_string($choice) ? trim($choice) : '';

@@ -97,12 +97,18 @@ function store_ensure_schema(mysqli $db): void
         'unit_price' => "ALTER TABLE `sell` ADD COLUMN `unit_price` INT(11) NOT NULL DEFAULT 0 AFTER `tedad`",
         'line_total' => "ALTER TABLE `sell` ADD COLUMN `line_total` INT(11) NOT NULL DEFAULT 0 AFTER `unit_price`",
         'shipping_cost' => "ALTER TABLE `sell` ADD COLUMN `shipping_cost` INT(11) NOT NULL DEFAULT 0 AFTER `post`",
+        'choice' => "ALTER TABLE `sell` ADD COLUMN `choice` VARCHAR(100) NOT NULL DEFAULT '' AFTER `vazeyat`",
     ];
     foreach ($sellCols as $col => $sql) {
         $check = mysqli_query($db, "SHOW COLUMNS FROM `sell` LIKE '{$col}'");
         if ($check && mysqli_num_rows($check) === 0) {
             mysqli_query($db, $sql);
         }
+    }
+
+    $sabadChoice = mysqli_query($db, "SHOW COLUMNS FROM `sabad` LIKE 'choice'");
+    if ($sabadChoice && mysqli_num_rows($sabadChoice) === 0) {
+        mysqli_query($db, "ALTER TABLE `sabad` ADD COLUMN `choice` VARCHAR(100) NOT NULL DEFAULT '' AFTER `tedad`");
     }
 
     $idxCheck = mysqli_query($db, "SHOW INDEX FROM `sabad` WHERE Key_name = 'idx_sabad_user'");

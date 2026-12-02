@@ -1,8 +1,17 @@
 <?php
-if (!isset($db)) {
-    require_once __DIR__ . '/includes/bootstrap.php';
-}
+require_once __DIR__ . '/includes/bootstrap.php';
 $ok = false;
+if (!isset($total_final) || !isset($total_price) || !isset($total_takhfif)) {
+    $total_final = 0;
+    $total_price = 0;
+    $total_takhfif = 0;
+    if (store_is_logged_in()) {
+        $headerCart = store_cart_totals($db, store_user_id());
+        $total_price = (int) $headerCart['subtotal'];
+        $total_takhfif = (int) $headerCart['discount_total'];
+        $total_final = (int) $headerCart['payable'];
+    }
+}
 ?>
     <header class="header">
         <!-- Desktop -->
@@ -80,14 +89,11 @@ $ok = false;
                     <button class="flex-center p-2 bg-blue-600 text-gray-100 rounded-full open-cart relative" id="shopButton"></button>
                     <div class="cart " id="cartMain">
                         <?php
-                        if(isset($_COOKIE['phonenumber'])){
-                            $namefull = $_COOKIE['namefull'];
-                            $user_id = $_COOKIE['id'];
-                        $sql1 = mysqli_query($db,"SELECT * FROM sabad WHERE user_id=$user_id");
-                        $i = 0;
-                        while($row=mysqli_fetch_assoc($sql1)){
-                            $i = $i + 1;
-                        }
+                        if (store_is_logged_in()) {
+                            $namefull = store_current_user()['name'];
+                            $user_id = store_user_id();
+                            $headerCartCount = store_cart_totals($db, $user_id);
+                            $i = (int) $headerCartCount['count'];
                         echo '
                         <div
                             class="flex items-center justify-between pb-2 border-b-2 border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-300">
@@ -362,13 +368,9 @@ $ok = false;
                                 <a href="contact-us.php">تماس با ما</a>
                             </li>
                             
-                                <?php 
-                                if(isset($_COOKIE['phonenumber'])){
-                                echo '
-                                <li>
-                                <a href="shopping-cart.php?final='.$total_final.'&price='.$total_price.'&takhfif='.$total_takhfif.'">سبد خرید</a>  
-                                </li>                              
-                                ';
+                                <?php
+                                if (store_is_logged_in()) {
+                                    echo '<li><a href="shopping-cart.php">سبد خرید</a></li>';
                                 }
                                 ?>
                             
@@ -380,48 +382,49 @@ $ok = false;
             </div>
         </div>
         <script>
-            shopMain()
             function shopMain(){
               var xmlhttp = new XMLHttpRequest();
-            xmlhttp.onreadystatechange = function() {
-            if (this.readyState == 4 && this.status == 200) {
-                let data = JSON.parse(this.responseText);
-                let login = data.login;
-                document.getElementById('accountButton').innerHTML=data.val1;
-                document.getElementById('sunButton').innerHTML=data.val2;
-                document.getElementById('shopButton').innerHTML=data.val3;
-                document.getElementById('products').innerHTML=data.val4;
-                document.getElementById('footer').innerHTML=data.val5;
+              xmlhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    try {
+                        let data = JSON.parse(this.responseText);
+                        var accountButton = document.getElementById('accountButton');
+                        var sunButton = document.getElementById('sunButton');
+                        var shopButton = document.getElementById('shopButton');
+                        var products = document.getElementById('products');
+                        var footer = document.getElementById('footer');
+                        if (accountButton) accountButton.innerHTML = data.val1 || '';
+                        if (sunButton) sunButton.innerHTML = data.val2 || '';
+                        if (shopButton) shopButton.innerHTML = data.val3 || '';
+                        if (products) products.innerHTML = Array.isArray(data.val4) ? data.val4.join('') : (data.val4 || '');
+                        if (footer) footer.innerHTML = data.val5 || '';
+                    } catch (err) {
+                        console.error(err);
+                    }
+                }
+              };
+              xmlhttp.open("GET", "ajax.php?shop-menu=1", true);
+              xmlhttp.send();
             }
-        };
-            xmlhttp.open("GET", "ajax.php?shop-menu=1", true);
-            xmlhttp.send();
-        }  
+            shopMain();
             function increase(id,tedad){
-                let timeout = null;
-                tedad = parseInt(tedad || 0) + 1;
+                tedad = parseInt(tedad || 0, 10) + 1;
                 sendToServer(id,tedad);
-                shopMain();
             }
             function decrease(id,tedad){
-                let timeout = null;
-                tedad = parseInt(tedad || 0) - 1;
-                sendToServer(id,tedad);  
-                shopMain();
+                tedad = parseInt(tedad || 0, 10) - 1;
+                sendToServer(id,tedad);
             }
             function sendToServer(id,tedad){
-
-
-            var xmlhttp = new XMLHttpRequest();
-            xmlhttp.onreadystatechange = function() {
-            if (this.readyState == 4 && this.status == 200) {
-                console.log(this.responseText);
-                let ok = this.responseText;
+                var xmlhttp = new XMLHttpRequest();
+                xmlhttp.onreadystatechange = function() {
+                    if (this.readyState == 4 && this.status == 200) {
+                        shopMain();
+                    }
+                };
+                xmlhttp.open("GET", "ajax.php?product_id=" + encodeURIComponent(id) + "&tedad=" + encodeURIComponent(tedad), true);
+                xmlhttp.send();
             }
-        };
-            xmlhttp.open("GET", "ajax.php?product_id=" + id + "&tedad=" + tedad, true);
-            xmlhttp.send();
-        }
             function sendForSearch(){
                 var searchInput = document.getElementById('searchInput').value;
                 document.getElementById('searchInputResult').innerHTML=searchInput;

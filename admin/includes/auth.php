@@ -33,23 +33,17 @@ function admin_login_user(array $row): void
     $_SESSION['admin_username'] = (string) $row['username'];
     $_SESSION['admin_mobile'] = (string) $row['mobile'];
 
-    // Keep legacy cookies for any leftover checks (not used as sole auth).
+    // Legacy mobile cookie only — never overwrite storefront identity cookies.
     if (!headers_sent()) {
         setcookie('mobile', (string) $row['mobile'], time() + (86400 * 30), '/');
-        setcookie('namefull', (string) $row['username'], time() + (86400 * 30), '/');
     }
 }
 
 function admin_logout_user(): void
 {
-    $_SESSION = [];
-    if (ini_get('session.use_cookies')) {
-        $p = session_get_cookie_params();
-        setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], (bool) $p['secure'], (bool) $p['httponly']);
-    }
-    session_destroy();
+    // Clear admin keys only — do not wipe a concurrent storefront customer session.
+    unset($_SESSION['admin_id'], $_SESSION['admin_username'], $_SESSION['admin_mobile'], $_SESSION['admin_csrf']);
     setcookie('mobile', '', time() - 3600, '/');
-    setcookie('namefull', '', time() - 3600, '/');
 }
 
 /**

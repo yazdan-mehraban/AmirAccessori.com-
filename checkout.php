@@ -191,31 +191,33 @@ $total_final = $cart['payable'] + $shippingPreview;
                         </ul>
                         <button type="submit" class="w-full mt-4 bg-blue-500 text-white hover:bg-blue-600 rounded-lg py-2">تایید و ادامه</button>
                     </div>
+
+                    <div class="col-span-12 hidden lg:block mt-4">
+                        <div class="rounded-lg bg-slate-50 dark:bg-gray-900/40 border border-gray-200 dark:border-white/10 p-4">
+                            <ul class="child:flex child:items-center child:justify-between space-y-6">
+                                <li>
+                                    <p>قیمت کالاها (<?= (int) $i ?>)</p>
+                                    <p><?= number_format($total_price) ?> تومان</p>
+                                </li>
+                                <li class="text-red-500">
+                                    <p>تخفیف</p>
+                                    <p><?= number_format($total_takhfif) ?> تومان</p>
+                                </li>
+                                <li class="border-t-2 border-dashed border-gray-400 pt-6">
+                                    <p>مبلغ کالاها</p>
+                                    <p><?= number_format($cart['payable']) ?> تومان</p>
+                                </li>
+                            </ul>
+                            <p class="text-xs text-gray-500 mt-4">هزینه ارسال در مرحله بعد بر اساس روش انتخابی اضافه می‌شود.</p>
+                            <button type="submit" class="w-full mt-4 flex items-center gap-x-1 justify-center bg-blue-500 text-white hover:bg-blue-600 transition-all rounded-lg shadow py-2">
+                                تایید و ادامه
+                                <svg class="w-5 h-5"><use href="#shopping-bag"></use></svg>
+                            </button>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
-
-        <div class="hidden lg:flex w-full lg:w-1/4 lg:sticky top-5 flex-col gap-y-4 rounded-lg bg-white dark:bg-gray-800 shadow p-4">
-            <ul class="child:flex child:items-center child:justify-between space-y-8">
-                <li>
-                    <p>قیمت کالاها (<?= (int) $i ?>)</p>
-                    <p><?= number_format($total_price) ?> تومان</p>
-                </li>
-                <li class="text-red-500">
-                    <p>تخفیف</p>
-                    <p><?= number_format($total_takhfif) ?> تومان</p>
-                </li>
-                <li class="border-t-2 border-dashed border-gray-400 pt-8">
-                    <p>مبلغ کالاها</p>
-                    <p><?= number_format($cart['payable']) ?> تومان</p>
-                </li>
-            </ul>
-            <p class="text-xs text-gray-500">هزینه ارسال در مرحله بعد بر اساس روش انتخابی اضافه می‌شود.</p>
-            <button type="submit" class="w-full mt-4 flex items-center gap-x-1 justify-center bg-blue-500 text-white hover:bg-blue-600 transition-all rounded-lg shadow py-2">
-                تایید و ادامه
-                <svg class="w-5 h-5"><use href="#shopping-bag"></use></svg>
-            </button>
-        </div>
-                </form>
     </section>
 </main>
 

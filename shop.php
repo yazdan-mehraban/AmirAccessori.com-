@@ -14,10 +14,6 @@ $table = store_type_to_table($type);
 if ($table === '') {
     store_redirect('404.php');
 }
-echo '<input type="hidden" id="type" value="' . e($type) . '">';
-echo '<input type="hidden" id="brand" value="' . e($brand) . '">';
-echo '<input type="hidden" id="sort" value="' . e($sort) . '">';
-
 $massage = '';
 if (isset($_GET['fav'])) {
     if (store_is_logged_in()) {
@@ -86,6 +82,9 @@ if (isset($_GET['fav'])) {
     </header>
 
     <main class="container">
+        <input type="hidden" id="type" value="<?= e($type) ?>">
+        <input type="hidden" id="brand" value="<?= e($brand) ?>">
+        <input type="hidden" id="sort" value="<?= e($sort) ?>">
         <!-- Breadcrumb -->
         <nav class="flex mt-8" aria-label="Breadcrumb">
             <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
@@ -771,12 +770,12 @@ if (isset($_GET['fav'])) {
     <script src="./scripts/alert.js"></script>
     <script src="./scripts/app.js"></script>
     <script>
-        shopMain();
+        loadShopProducts();
         function currentSort() {
             var el = document.getElementById('sort');
             return el ? el.value : 'newest';
         }
-        function shopMain(){
+        function loadShopProducts(){
             let type = document.getElementById('type').value;
             let brand = document.getElementById('brand').value;
             let sort = currentSort();
@@ -814,7 +813,7 @@ if (isset($_GET['fav'])) {
                 src1.className = "text-blue-500";
                 src2.className = "text-gray-400";
                 if (sortEl) sortEl.value = 'price_asc';
-                shopMain();
+                loadShopProducts();
             }
             if(src == 'src2'){
                 let src1 = document.getElementById('src1');
@@ -822,7 +821,7 @@ if (isset($_GET['fav'])) {
                 src1.className = "text-gray-400";
                 src2.className = "text-blue-500";
                 if (sortEl) sortEl.value = 'price_desc';
-                shopMain();
+                loadShopProducts();
             }
             
         } 

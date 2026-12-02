@@ -76,12 +76,12 @@ if (isset($_GET['shop-menu'])) {
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-600 opacity-75"></span>
                     <span class="relative inline-flex rounded-full h-4 w-4 bg-red-500 text-xs pt-1 flex-center text-white">0</span>
                 </span>',
-            'val4' => ['
+            'val4' => '
                 <div class="grid grid-cols-12 gap-x-2 w-full py-4">
                     <div class="col-span-12 flex flex-col justify-between">
                         <h2 class="font-DanaMedium line-clamp-2">برای استفاده از سبد خرید وارد حساب شوید.</h2>
                     </div>
-                </div>'],
+                </div>',
             'val5' => '
                 <div>
                     <p class="text-gray-500 dark:text-gray-300 text-sm">مبلغ قابل پرداخت :</p>
@@ -190,7 +190,7 @@ if (isset($_GET['shop-menu'])) {
         'val1' => $accountButton,
         'val2' => $sunButton,
         'val3' => $shopButton,
-        'val4' => $prArray,
+        'val4' => implode('', $prArray),
         'val5' => $priceResult,
     ], JSON_UNESCAPED_UNICODE);
     exit;

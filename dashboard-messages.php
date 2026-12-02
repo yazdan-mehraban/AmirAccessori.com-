@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/includes/bootstrap.php';
+store_require_login();
+?>
 <!doctype html>
 <html lang="en" dir="rtl">
 
@@ -5,7 +9,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>قالب فروشگاهی کارین</title>
+    <title>امیراکسسوری</title>
     <link rel="stylesheet" href="./styles/app.css">
     <!-- link -->
     <link rel="stylesheet" href="./swiper/swiper.css">

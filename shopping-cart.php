@@ -3,6 +3,18 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/bootstrap.php';
 
+if (store_is_logged_in() && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cart_delete'])) {
+    store_require_csrf();
+    $del = (string) $_POST['cart_delete'];
+    if ($del === 'all') {
+        store_cart_clear($db, store_user_id());
+    } else {
+        store_cart_remove_item($db, store_user_id(), (int) $del);
+    }
+    store_redirect('shopping-cart.php');
+}
+
+// Legacy GET delete — still ownership-checked but prefer POST+CSRF above.
 if (store_is_logged_in() && isset($_GET['del'])) {
     $del = (string) $_GET['del'];
     if ($del === 'all') {
@@ -70,24 +82,11 @@ function shopCardServer() {
     xmlhttp.open('GET', 'ajaxShopCard.php?shop-menu=1', true);
     xmlhttp.send();
 }
-function itemIncrease(id, tedad) {
-    sendToServer(id, parseInt(tedad, 10) + 1);
+function itemIncrease(id) {
+    if (typeof storeAdjustCart === 'function') storeAdjustCart(id, 'increase');
 }
-function itemDecrease(id, tedad) {
-    sendToServer(id, parseInt(tedad, 10) - 1);
-}
-function sendToServer(id, tedad) {
-    var xmlhttp = new XMLHttpRequest();
-    xmlhttp.onreadystatechange = function () {
-        if (this.readyState == 4 && this.status == 200) {
-            shopCardServer();
-            if (typeof shopMain === 'function') {
-                try { shopMain(); } catch (e) {}
-            }
-        }
-    };
-    xmlhttp.open('GET', 'ajax.php?product_id=' + id + '&tedad=' + tedad, true);
-    xmlhttp.send();
+function itemDecrease(id) {
+    if (typeof storeAdjustCart === 'function') storeAdjustCart(id, 'decrease');
 }
 shopCardServer();
 </script>

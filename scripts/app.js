@@ -111,26 +111,32 @@ closeMenuButton?.addEventListener('click', () => {
 })
 
 
-// Custom Input Fields with Increment/Decrement Buttons
+// Local product-detail qty only (never bind cart SVGs — those use data-cart-inc/dec).
 document.addEventListener('DOMContentLoaded', () => {
-  // Event Listener for Increment Buttons
-  document.querySelectorAll('.increment').forEach(button => {
+  document.querySelectorAll('[data-qty-local] .increment, [data-qty-local] [data-qty-inc]').forEach(button => {
     button.addEventListener('click', event => {
-      const input = event.target.closest('button').querySelector('.custom-input');
-      const value = parseInt(input.value) || 0;
-      if (value < 20) {
+      const wrap = event.target.closest('[data-qty-local]');
+      const input = wrap && wrap.querySelector('.custom-input');
+      if (!input) return;
+      const value = parseInt(input.value, 10) || 0;
+      const max = parseInt(input.getAttribute('max') || '20', 10);
+      if (value < max) {
         input.value = value + 1;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
       }
     });
   });
 
-  // Event Listener for Decrement Buttons
-  document.querySelectorAll('.decrement').forEach(button => {
+  document.querySelectorAll('[data-qty-local] .decrement, [data-qty-local] [data-qty-dec]').forEach(button => {
     button.addEventListener('click', event => {
-      const input = event.target.closest('button').querySelector('.custom-input');
-      const value = parseInt(input.value) || 0;
-      if (value > 0) {
+      const wrap = event.target.closest('[data-qty-local]');
+      const input = wrap && wrap.querySelector('.custom-input');
+      if (!input) return;
+      const value = parseInt(input.value, 10) || 0;
+      const min = parseInt(input.getAttribute('min') || '1', 10);
+      if (value > min) {
         input.value = value - 1;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
       }
     });
   });

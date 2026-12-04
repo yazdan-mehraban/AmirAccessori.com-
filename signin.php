@@ -29,7 +29,9 @@ if (isset($_POST['namefull'])) {
             mysqli_stmt_bind_param($ins, 'ssiss', $namefull, $email, $pass, $phone, $date);
             mysqli_stmt_execute($ins);
             mysqli_stmt_close($ins);
-            $_SESSION['signup_pass_hint'] = $pass;
+            // Issue simulated SMS OTP for first login; keep legacy pass as migration fallback.
+            $issued = store_issue_login_otp($phone);
+            $_SESSION['signup_pass_hint'] = !empty($issued['hint']) ? $issued['hint'] : $pass;
             $ok = true;
         }
         mysqli_stmt_close($chk);

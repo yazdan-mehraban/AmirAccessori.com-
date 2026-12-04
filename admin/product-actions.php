@@ -103,7 +103,16 @@ function admin_save_product(mysqli $db, string $action): void
                 $image2
             );
         }
-        mysqli_stmt_execute($stmt);
+        if (!$stmt) {
+            admin_flash('error', 'خطای پایگاه‌داده هنگام آماده‌سازی ثبت محصول.');
+            admin_redirect('product-form.php?table=' . urlencode($table));
+        }
+        if (!mysqli_stmt_execute($stmt)) {
+            $err = mysqli_stmt_error($stmt);
+            mysqli_stmt_close($stmt);
+            admin_flash('error', 'ثبت محصول ناموفق بود: ' . $err);
+            admin_redirect('product-form.php?table=' . urlencode($table));
+        }
         mysqli_stmt_close($stmt);
         admin_flash('success', 'محصول با موفقیت ثبت شد.');
         admin_redirect('products.php?table=' . urlencode($table));
@@ -158,7 +167,16 @@ function admin_save_product(mysqli $db, string $action): void
                 $id
             );
         }
-        mysqli_stmt_execute($stmt);
+        if (!$stmt) {
+            admin_flash('error', 'خطای پایگاه‌داده هنگام آماده‌سازی ویرایش محصول.');
+            admin_redirect('product-form.php?table=' . urlencode($table) . '&id=' . $id);
+        }
+        if (!mysqli_stmt_execute($stmt)) {
+            $err = mysqli_stmt_error($stmt);
+            mysqli_stmt_close($stmt);
+            admin_flash('error', 'ذخیره تغییرات ناموفق بود: ' . $err);
+            admin_redirect('product-form.php?table=' . urlencode($table) . '&id=' . $id);
+        }
         mysqli_stmt_close($stmt);
         admin_flash('success', 'تغییرات محصول ذخیره شد.');
         admin_redirect('products.php?table=' . urlencode($table));

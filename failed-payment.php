@@ -1,127 +1,74 @@
 <?php
+declare(strict_types=1);
+
 require_once __DIR__ . '/includes/bootstrap.php';
+
+$orderCode = trim((string) ($_GET['order'] ?? ''));
+$ref = trim((string) ($_GET['ref'] ?? ''));
+$reason = trim((string) ($_GET['reason'] ?? 'failed'));
+
+switch ($reason) {
+    case 'cancelled':
+        $reasonLabel = 'پرداخت توسط شما لغو شد.';
+        break;
+    case 'failed':
+        $reasonLabel = 'پرداخت ناموفق بود.';
+        break;
+    case 'unverified':
+        $reasonLabel = 'تراکنش تایید نشده است.';
+        break;
+    case 'confirm':
+        $reasonLabel = 'پرداخت ثبت شد اما تایید سفارش با خطا مواجه شد.';
+        break;
+    default:
+        $reasonLabel = 'پرداخت تکمیل نشد.';
+}
 ?>
 <!doctype html>
-<html lang="en" dir="rtl">
-
+<html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>امیراکسسوری</title>
+    <title>پرداخت ناموفق | امیر اکسسوری</title>
     <link rel="stylesheet" href="./styles/app.css">
-    <!-- link -->
     <link rel="stylesheet" href="./swiper/swiper.css">
-    <!-- ==========================  DARK MODE SCRIPT ============================= -->
-    <script type="text/javascript">
-        if (
-            localStorage.theme === "dark" ||
-            (!("theme" in localStorage) &&
-                window.matchMedia("(prefers-color-scheme: dark)").matches)
-        ) {
+    <script>
+        if (localStorage.theme === "dark" || (!("theme" in localStorage) && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
             document.documentElement.classList.add("dark");
         } else {
             document.documentElement.classList.remove("dark");
         }
     </script>
 </head>
-
 <body>
-    <!-- ALL ICONS  -->
-    <?php include('icons.php'); ?>
-
-     <!-- Header -->
+<?php include('icons.php'); ?>
 <?php include('header.php'); ?>
-        <!-- Mobile -->
 <?php include('mobile.php'); ?>
-    </header>
-    
-    <main class="container h-screen lg:h-auto">
-        <!-- Breadcrumb -->
-        <nav class="flex mt-8" aria-label="Breadcrumb">
-            <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
-                <li class="inline-flex items-center">
-                    <a href="index.php"
-                        class="inline-flex items-center text-sm gap-x-1  text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white">
-                        <svg class="w-4 h-4 mb-0.5">
-                            <use href="#home" />
-                        </svg>
-                        صفحه اصلی
-                    </a>
-                </li>
-                <li>
-                    <div class="flex items-center">
-                        <svg class="rtl:rotate-180 w-3 h-3 text-gray-400 mx-1" aria-hidden="true"
-                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
-                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="m1 9 4-4-4-4" />
-                        </svg>
-                        <a href="#"
-                            class="ms-1 text-sm  text-gray-700 hover:text-blue-600 md:ms-2 dark:text-gray-400 dark:hover:text-white">سبد
-                            خرید</a>
-                    </div>
-                </li>
-                <li aria-current="page">
-                    <div class="flex items-center">
-                        <svg class="rtl:rotate-180 w-3 h-3 text-gray-400 mx-1" aria-hidden="true"
-                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
-                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="m1 9 4-4-4-4" />
-                        </svg>
-                        <span class="ms-1 text-sm  text-gray-500 md:ms-2 dark:text-gray-400">پرداخت</span>
-                    </div>
-                </li>
-            </ol>
-        </nav>
+</header>
 
-        <!-- successful payment -->
-        <section class="w-full flex items-center justify-center mt-10">
-            <div class="relative w-96 bg-white dark:bg-gray-800 rounded-xl shadow pt-12 pb-4 px-4 flex flex-col justify-between items-center gap-y-4 text-gray-700 dark:text-gray-200">
-                <span class="absolute -top-7">
-                    <svg class="w-14 h-14 text-red-500">
-                        <use href="#x-circle" />
-                    </svg>
-                </span>
-                <h2 class="text-red-500 text-xl font-DanaMedium">پرداخت شما ناموفق بود !</h2>
-                <span >جزئیات تراکنش :</span>
-                <span class="w-full border-b-2 border-gray-200 dark:border-gray-600"></span>
-                <ul class="w-full flex flex-col gap-y-5 child:flex child:items-center child:justify-between">
-                    <li>
-                        <span class="">درگاه پرداختی :</span>
-                        <span class="text-gray-400 ">بانک سامان</span>
-                    </li>
-                    <li>
-                        <span class="">تاریخ تراکنش :</span>
-                        <span class="text-gray-400 ">1404/2/21</span>
-                    </li>
-                    <li>
-                        <span class="">شماره پیگیری :</span>
-                        <span class="text-gray-400 ">173849</span>
-                    </li>
-                    <li>
-                        <span class="">وضعیت :</span>
-                        <span class="text-red-500 ">پرداخت ناموفق</span>
-                    </li>
-                </ul>
-                <div class="w-full mt-4 flex items-center justify-center gap-x-2">
-                    <a href="index.php" class="w-1/3 py-2 flex items-center justify-center rounded-lg bg-blue-500 text-gray-50 hover:bg-blue-600 transition-all">
-                        بازگشت
-                    </a>
-                    <a href="#" class="w-1/3 py-2 flex items-center justify-center rounded-lg bg-gray-200 text-gray-600 hover:bg-gray-400 dark:bg-gray-700 dark:text-gray-100 transition-all">
-                        پیگیری
-                    </a>
-                    
-                </div>
-            </div>
-        </section>
-    </main>
+<main class="container">
+    <section class="flex flex-col items-center justify-center text-center gap-y-4 mt-16 mb-20">
+        <svg class="size-16 text-red-500"><use href="#x-mark"></use></svg>
+        <h1 class="font-DanaDemiBold text-2xl text-gray-800 dark:text-gray-100">پرداخت انجام نشد</h1>
+        <p class="text-gray-500"><?= e($reasonLabel) ?></p>
+        <?php if ($orderCode !== ''): ?>
+            <p class="text-sm text-gray-400">کد سفارش: <?= e($orderCode) ?></p>
+        <?php endif; ?>
+        <?php if ($ref !== ''): ?>
+            <p class="text-sm text-gray-400">شناسه تراکنش: <?= e($ref) ?></p>
+        <?php endif; ?>
+        <div class="flex flex-wrap gap-3 justify-center mt-4">
+            <?php if ($orderCode !== ''): ?>
+                <a href="payment.php?order=<?= e(urlencode($orderCode)) ?>" class="px-5 py-2 bg-blue-600 text-white rounded-lg">تلاش مجدد</a>
+            <?php endif; ?>
+            <a href="shopping-cart.php" class="px-5 py-2 border border-gray-300 dark:border-white/20 rounded-lg">سبد خرید</a>
+        </div>
+    </section>
+</main>
 
-
-   <!-- Overlay -->
-    <div class="overlay"></div>
-    <div class="search-overlay"></div>
-
-    <script src="./scripts/app.js"></script>
+<?php include('footer.php'); ?>
+<div class="overlay"></div>
+<div class="search-overlay"></div>
+<script src="./scripts/app.js"></script>
 </body>
-
 </html>

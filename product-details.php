@@ -396,14 +396,14 @@ $addDisabled = $stock < 1 ? 'disabled' : '';
                     <p class="">تومان</p>
                 </div>
                 <p class="text-sm '.($stock < 1 ? 'text-red-500' : 'text-gray-500').'">'.$stockLabel.'</p>
-                <button
+                <button type="button" data-qty-local
                     class="w-full flex items-center justify-between gap-x-1 rounded-lg border border-gray-200 dark:border-white/20 py-2 px-3">
-                    <svg class="w-6 h-6 increment text-green-600" onclick="increase()">
+                    <svg class="w-6 h-6 text-green-600 cursor-pointer" data-qty-inc>
                         <use href="#plus"></use>
                     </svg>
-                    <input type="number" name="customInput" id="customInput" min=1 max=20 value=1
+                    <input type="number" name="customInput" id="customInput" min="1" max="20" value="1"
                         class="custom-input mr-4 text-lg bg-transparent">
-                    <svg class="w-6 h-6 decrement text-red-500" onclick="decrease()">
+                    <svg class="w-6 h-6 text-red-500 cursor-pointer" data-qty-dec>
                         <use href="#minus"></use>
                     </svg>
                 </button>
@@ -419,7 +419,8 @@ $addDisabled = $stock < 1 ? 'disabled' : '';
                       <p>🔥 ۱۰۰۰+ فروش در هفته گذشته</p>
                     </div>
                   </div>
-                <form action="sell.php" method="GET" id="add-to-cart-form"> 
+                <form action="sell.php" method="POST" id="add-to-cart-form">
+                '.store_csrf_field().'
                 <input type="hidden" name="tedad" id="tedad" value="1">
                 <input type="hidden" name="user_id" id="user_id" value="'.$user_id.'">
                 <input type="hidden" name="product_id" id="product_id" value="'.$id.'">
@@ -619,55 +620,27 @@ $addDisabled = $stock < 1 ? 'disabled' : '';
     <script src="./scripts/slider.js"></script>
     <script src="./sweetalert/sweetalert.js"></script>
     <script src="./scripts/alert.js"></script>
-    <script> 
+    <script>
 document.addEventListener('DOMContentLoaded', () => {
-  const input = document.getElementById("customInput");
-  const unitPrice = Number(document.getElementById("unitPrice").dataset.price);
-  const totalPriceElement = document.getElementById("totalPrice");
+  const input = document.getElementById('customInput');
+  const tedad = document.getElementById('tedad');
+  const unitPrice = Number(document.getElementById('unitPrice').dataset.price);
+  const totalPriceElement = document.getElementById('totalPrice');
 
   function updateTotal() {
-      let quantity = parseInt(input.value) || 1;
+      let quantity = parseInt(input.value, 10) || 1;
       if (quantity < 1) quantity = 1;
       if (quantity > 20) quantity = 20;
       input.value = quantity;
-
+      if (tedad) tedad.value = quantity;
       totalPriceElement.textContent = (unitPrice * quantity).toLocaleString('fa-IR');
   }
 
-  // دکمه‌ها
-  document.querySelectorAll('.increment').forEach(button => {
-      button.addEventListener('click', () => {
-          input.value = parseInt(input.value) + 1;
-          updateTotal();
-      });
-  });
-  document.querySelectorAll('.decrement').forEach(button => {
-      button.addEventListener('click', () => {
-          input.value = parseInt(input.value) - 1;
-          updateTotal();
-      });
-  });
-
-  // تغییر دستی
+  // ± clicks are handled once by app.js on [data-qty-local]; we only sync totals/hidden field.
   input.addEventListener('input', updateTotal);
-
-  // مقدار اولیه
   input.value = 1;
   updateTotal();
-}); 
-
-function increase(){
-    let x = document.getElementById('customInput').value;
-    x.value = parseInt(x.value || 0) + 1;
-    document.getElementById('tedad').value = x;
-}
-function decrease(){
-    x = document.getElementById('customInput').value;
-    x.value = parseInt(x.value || 0) - 1;
-    document.getElementById('tedad').value = x;
-    
-}
-
+});
 </script>
 </body>
 </html>

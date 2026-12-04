@@ -13,6 +13,46 @@ if (!isset($total_final) || !isset($total_price) || !isset($total_takhfif)) {
     }
 }
 ?>
+<script>
+window.STORE_CSRF = <?= json_encode(store_csrf_token(), JSON_UNESCAPED_UNICODE) ?>;
+window.storeCartBusy = false;
+function storeAdjustCart(sabadId, action, onDone) {
+    if (window.storeCartBusy) return;
+    window.storeCartBusy = true;
+    var body = new URLSearchParams();
+    body.set('cart_action', action);
+    body.set('sabad_id', String(sabadId));
+    body.set('csrf_token', window.STORE_CSRF || '');
+    fetch('ajax.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+        body: body.toString(),
+        credentials: 'same-origin'
+    }).then(function (r) { return r.json(); }).then(function (data) {
+        window.storeCartBusy = false;
+        if (typeof onDone === 'function') onDone(data);
+        if (typeof shopMain === 'function') {
+            try { shopMain(); } catch (e) {}
+        }
+        if (typeof shopCardServer === 'function') {
+            try { shopCardServer(); } catch (e) {}
+        }
+    }).catch(function () {
+        window.storeCartBusy = false;
+    });
+}
+document.addEventListener('click', function (event) {
+    var inc = event.target.closest('[data-cart-inc]');
+    var dec = event.target.closest('[data-cart-dec]');
+    if (inc) {
+        event.preventDefault();
+        storeAdjustCart(inc.getAttribute('data-cart-inc'), 'increase');
+    } else if (dec) {
+        event.preventDefault();
+        storeAdjustCart(dec.getAttribute('data-cart-dec'), 'decrease');
+    }
+});
+</script>
     <header class="header">
         <!-- Desktop -->
         <div class="container mt-5 hidden flex-col gap-y-6 lg:flex">
@@ -407,23 +447,10 @@ if (!isset($total_final) || !isset($total_price) || !isset($total_takhfif)) {
               xmlhttp.send();
             }
             shopMain();
-            function increase(id,tedad){
-                tedad = parseInt(tedad || 0, 10) + 1;
-                sendToServer(id,tedad);
-            }
-            function decrease(id,tedad){
-                tedad = parseInt(tedad || 0, 10) - 1;
-                sendToServer(id,tedad);
-            }
-            function sendToServer(id,tedad){
-                var xmlhttp = new XMLHttpRequest();
-                xmlhttp.onreadystatechange = function() {
-                    if (this.readyState == 4 && this.status == 200) {
-                        shopMain();
-                    }
-                };
-                xmlhttp.open("GET", "ajax.php?product_id=" + encodeURIComponent(id) + "&tedad=" + encodeURIComponent(tedad), true);
-                xmlhttp.send();
+            function increase(id){ storeAdjustCart(id, 'increase'); }
+            function decrease(id){ storeAdjustCart(id, 'decrease'); }
+            function sendToServer(id, action){
+                storeAdjustCart(id, action === 'decrease' ? 'decrease' : 'increase');
             }
             function sendForSearch(){
                 var searchInput = document.getElementById('searchInput').value;
@@ -431,12 +458,10 @@ if (!isset($total_final) || !isset($total_price) || !isset($total_takhfif)) {
                 var xmlhttp = new XMLHttpRequest();
             xmlhttp.onreadystatechange = function() {
             if (this.readyState == 4 && this.status == 200) {
-                console.log(this.responseText);
-                let ok = this.responseText;
-                document.getElementById('searchResults').innerHTML = ok ; 
+                document.getElementById('searchResults').innerHTML = this.responseText;
             }
             };
-            xmlhttp.open("GET", "ajax.php?searchInput=" + searchInput , true);
+            xmlhttp.open("GET", "ajax.php?searchInput=" + encodeURIComponent(searchInput), true);
             xmlhttp.send();
             }
         </script>

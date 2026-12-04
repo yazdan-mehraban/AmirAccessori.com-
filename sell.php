@@ -3,18 +3,25 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/bootstrap.php';
 
-if (!isset($_GET['product_id'])) {
+$isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
+$src = $isPost ? $_POST : $_GET;
+
+if (!isset($src['product_id'])) {
     echo 'chizi nayumade';
     exit;
 }
 
 store_require_login();
 
+if ($isPost) {
+    store_require_csrf();
+}
+
 $userId = store_user_id();
-$productId = (int) $_GET['product_id'];
-$tedad = isset($_GET['tedad']) ? (int) $_GET['tedad'] : 1;
-$type = isset($_GET['type']) ? (string) $_GET['type'] : '';
-$choiceRaw = isset($_GET['choice']) ? trim((string) $_GET['choice']) : '';
+$productId = (int) $src['product_id'];
+$tedad = isset($src['tedad']) ? (int) $src['tedad'] : 1;
+$type = isset($src['type']) ? (string) $src['type'] : '';
+$choiceRaw = isset($src['choice']) ? trim((string) $src['choice']) : '';
 
 if ($tedad < 1) {
     $tedad = 1;

@@ -32,7 +32,7 @@ Or run `admin/migrations/002_ecommerce_foundation.sql` on **local** MySQL only (
 
 1. Work against a **local** DB copy only — never point `includes/db.php` or `admin/includes/db.php` at production while developing.
 2. Import a fresh production dump into local `amiraccessori` if you need realistic data.
-3. Run `scripts/_schema_check.php` (or migration `001` + `002`) and confirm `stock`, `order_code`, `unit_price`, `line_total`, `shipping_cost`, and `choice` exist.
+3. Run `scripts/_schema_check.php` (or migration `001` + `002`) and confirm `stock`, `order_code`, `unit_price`, `line_total`, `shipping_cost`, `choice`, and `payment_transactions` exist.
 4. Confirm product images exist under `images/products/`.
 5. Smoke-test storefront: home, shop, product detail, cart, checkout, payment confirm, dashboard.
 6. Smoke-test admin: login, products list/create/edit, bulk prices (with explicit selection), orders status update, uploads.

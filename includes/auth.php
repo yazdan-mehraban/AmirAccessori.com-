@@ -22,8 +22,13 @@ function store_user_id(): int
     return (int) ($_SESSION['user_id'] ?? 0);
 }
 
+function store_auth_mac(int $id, string $phone, string $passFingerprint): string
+{
+    return hash_hmac('sha256', $id . '|' . $phone . '|' . $passFingerprint, STORE_APP_SECRET);
+}
+
 /**
- * Migrate legacy cookie auth into session once, then prefer session.
+ * Restore session from signed remember cookies only (id+phone alone is not enough).
  */
 function store_bootstrap_auth(mysqli $db): void
 {
@@ -34,20 +39,28 @@ function store_bootstrap_auth(mysqli $db): void
 
     $cookieId = isset($_COOKIE['id']) ? (int) $_COOKIE['id'] : 0;
     $cookiePhone = isset($_COOKIE['phonenumber']) ? trim((string) $_COOKIE['phonenumber']) : '';
-    if ($cookieId < 1 || strlen($cookiePhone) !== 11) {
+    $cookieMac = isset($_COOKIE['aa_auth']) ? (string) $_COOKIE['aa_auth'] : '';
+    if ($cookieId < 1 || strlen($cookiePhone) !== 11 || $cookieMac === '') {
         return;
     }
 
-    $stmt = mysqli_prepare($db, 'SELECT id, name, email, phonenumber, date FROM users WHERE id = ? AND phonenumber = ? LIMIT 1');
+    $stmt = mysqli_prepare($db, 'SELECT id, name, email, phonenumber, date, pass FROM users WHERE id = ? AND phonenumber = ? LIMIT 1');
     mysqli_stmt_bind_param($stmt, 'is', $cookieId, $cookiePhone);
     mysqli_stmt_execute($stmt);
     $res = mysqli_stmt_get_result($stmt);
     $row = mysqli_fetch_assoc($res);
     mysqli_stmt_close($stmt);
 
-    if ($row) {
-        store_login_user($row, false);
+    if (!$row) {
+        return;
     }
+
+    $expected = store_auth_mac((int) $row['id'], (string) $row['phonenumber'], (string) $row['pass']);
+    if (!hash_equals($expected, $cookieMac)) {
+        return;
+    }
+
+    store_login_user($row, false);
 }
 
 function store_login_user(array $row, bool $regenerate = true): void
@@ -60,6 +73,7 @@ function store_login_user(array $row, bool $regenerate = true): void
     $_SESSION['user_phone'] = (string) $row['phonenumber'];
     $_SESSION['user_email'] = (string) ($row['email'] ?? '');
     $_SESSION['user_date'] = (string) ($row['date'] ?? '');
+    $_SESSION['user_pass_fp'] = (string) ($row['pass'] ?? '');
     store_sync_identity_cookies();
 }
 
@@ -70,11 +84,14 @@ function store_sync_identity_cookies(): void
     }
     $user = store_current_user();
     $expire = time() + (86400 * 30);
+    $fp = (string) ($_SESSION['user_pass_fp'] ?? '');
+    $mac = store_auth_mac($user['id'], $user['phone'], $fp);
     setcookie('id', (string) $user['id'], $expire, '/', '', false, true);
     setcookie('phonenumber', $user['phone'], $expire, '/', '', false, true);
     setcookie('namefull', $user['name'], $expire, '/', '', false, true);
     setcookie('gmail', $user['email'], $expire, '/', '', false, true);
     setcookie('date', $user['date'], $expire, '/', '', false, true);
+    setcookie('aa_auth', $mac, $expire, '/', '', false, true);
 }
 
 function store_logout_user(): void
@@ -87,7 +104,7 @@ function store_logout_user(): void
     session_destroy();
 
     $past = time() - 3600;
-    foreach (['id', 'phonenumber', 'namefull', 'gmail', 'date', 'shomare', 'final', 'price', 'takhfif'] as $name) {
+    foreach (['id', 'phonenumber', 'namefull', 'gmail', 'date', 'shomare', 'final', 'price', 'takhfif', 'aa_auth'] as $name) {
         setcookie($name, '', $past, '/');
     }
 }
@@ -99,10 +116,17 @@ function store_require_login(string $redirect = 'login.php'): void
     }
 }
 
+/**
+ * Login with OTP (preferred) or legacy account pass fallback during migration.
+ */
 function store_attempt_login(mysqli $db, string $phone, string $code): bool
 {
     $phone = trim($phone);
-    $codeInt = (int) $code;
+    $code = trim($code);
+    if ($phone === '' || $code === '') {
+        return false;
+    }
+
     $stmt = mysqli_prepare($db, 'SELECT id, name, email, phonenumber, date, pass FROM users WHERE phonenumber = ? LIMIT 1');
     mysqli_stmt_bind_param($stmt, 's', $phone);
     mysqli_stmt_execute($stmt);
@@ -113,9 +137,14 @@ function store_attempt_login(mysqli $db, string $phone, string $code): bool
     if (!$row) {
         return false;
     }
-    if ((int) $row['pass'] !== $codeInt) {
+
+    $otpOk = store_verify_login_otp($phone, $code);
+    $legacyOk = ((string) (int) $row['pass'] === (string) (int) $code);
+
+    if (!$otpOk && !$legacyOk) {
         return false;
     }
+
     store_login_user($row);
     return true;
 }

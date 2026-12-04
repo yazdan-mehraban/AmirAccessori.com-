@@ -3,13 +3,46 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/bootstrap.php';
 
-// Update cart quantity (ownership-checked)
+// Cart quantity: prefer POST adjust (±1) with CSRF; keep legacy GET absolute set.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cart_action'])) {
+    header('Content-Type: application/json; charset=utf-8');
+    if (!store_is_logged_in()) {
+        echo json_encode(['ok' => false, 'error' => 'login']);
+        exit;
+    }
+    if (!store_csrf_verify($_POST['csrf_token'] ?? null)) {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'error' => 'csrf']);
+        exit;
+    }
+
+    $sabadId = (int) ($_POST['sabad_id'] ?? 0);
+    $action = (string) $_POST['cart_action'];
+    $ok = false;
+    if ($action === 'increase') {
+        $ok = store_cart_adjust_qty($db, store_user_id(), $sabadId, 1);
+    } elseif ($action === 'decrease') {
+        $ok = store_cart_adjust_qty($db, store_user_id(), $sabadId, -1);
+    } elseif ($action === 'set') {
+        $ok = store_cart_update_qty($db, store_user_id(), $sabadId, (int) ($_POST['tedad'] ?? 1));
+    }
+
+    $totals = store_cart_totals($db, store_user_id());
+    echo json_encode([
+        'ok' => $ok,
+        'count' => $totals['count'],
+        'payable' => $totals['payable'],
+    ]);
+    exit;
+}
+
 if (isset($_GET['product_id'])) {
     header('Content-Type: text/plain; charset=utf-8');
     if (!store_is_logged_in()) {
         echo 'login';
         exit;
     }
+    // Legacy absolute setter — still ownership-checked.
     $sabadId = (int) $_GET['product_id'];
     $tedad = (int) ($_GET['tedad'] ?? 1);
     $ok = store_cart_update_qty($db, store_user_id(), $sabadId, $tedad);
@@ -147,12 +180,12 @@ if (isset($_GET['shop-menu'])) {
                     <h2 class="font-DanaMedium line-clamp-2">' . e($item['title']) . '</h2>
                     ' . $choiceLine . '
                     <div class="flex items-center justify-between gap-x-2 mt-2">
-                        <button class="w-20 flex items-center justify-between gap-x-1 rounded-lg border border-gray-200 dark:border-white/20 py-1 px-2">
-                            <svg class="size-4 increment text-green-600" onclick="increase(' . (int) $item['sabad_id'] . ',' . (int) $item['tedad'] . ')">
+                        <button type="button" class="w-20 flex items-center justify-between gap-x-1 rounded-lg border border-gray-200 dark:border-white/20 py-1 px-2" data-cart-qty="' . (int) $item['sabad_id'] . '">
+                            <svg class="size-4 text-green-600 cursor-pointer" data-cart-inc="' . (int) $item['sabad_id'] . '">
                                 <use href="#plus"></use>
                             </svg>
                             <input type="number" min="1" max="20" value="' . (int) $item['tedad'] . '" class="custom-input w-4 mr-2 text-sm" readonly>
-                            <svg class="size-4 decrement text-red-500" onclick="decrease(' . (int) $item['sabad_id'] . ',' . (int) $item['tedad'] . ')">
+                            <svg class="size-4 text-red-500 cursor-pointer" data-cart-dec="' . (int) $item['sabad_id'] . '">
                                 <use href="#minus"></use>
                             </svg>
                         </button>

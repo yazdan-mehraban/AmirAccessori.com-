@@ -123,4 +123,23 @@ function store_ensure_schema(mysqli $db): void
     if ($idxOrder && mysqli_num_rows($idxOrder) === 0) {
         mysqli_query($db, 'ALTER TABLE `sell` ADD INDEX `idx_sell_order_code` (`order_code`)');
     }
+
+    // Payment adapter persistence (simulated + future real gateways)
+    mysqli_query(
+        $db,
+        "CREATE TABLE IF NOT EXISTS `payment_transactions` (
+            `id` INT(11) NOT NULL AUTO_INCREMENT,
+            `order_code` VARCHAR(40) NOT NULL DEFAULT '',
+            `user_id` INT(11) NOT NULL DEFAULT 0,
+            `amount` INT(11) NOT NULL DEFAULT 0,
+            `provider` VARCHAR(40) NOT NULL DEFAULT 'simulated',
+            `provider_ref` VARCHAR(64) NOT NULL DEFAULT '',
+            `status` VARCHAR(20) NOT NULL DEFAULT 'initiated',
+            `created_at` VARCHAR(30) NOT NULL DEFAULT '',
+            `verified_at` VARCHAR(30) NOT NULL DEFAULT '',
+            PRIMARY KEY (`id`),
+            KEY `idx_pay_ref` (`provider_ref`),
+            KEY `idx_pay_order` (`order_code`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+    );
 }

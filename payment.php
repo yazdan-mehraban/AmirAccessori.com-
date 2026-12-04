@@ -10,16 +10,39 @@ $user = store_current_user();
 $shamsy = jdate('l j F Y');
 $orderCode = trim((string) ($_GET['order'] ?? ($_SESSION['pending_order_code'] ?? '')));
 
-// Confirm order (manual / bank-transfer path — no gateway credentials invented)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_order'])) {
+// Start simulated (or future real) payment — never marks order paid here.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['start_payment'])) {
     store_require_csrf();
     $code = trim((string) ($_POST['order_code'] ?? ''));
-    if ($code !== '' && store_confirm_order($db, $user['id'], $code)) {
-        unset($_SESSION['pending_order_code']);
-        store_redirect('successful-payment.php?order=' . urlencode($code));
+    $uid = (string) $user['id'];
+    $stmt = mysqli_prepare(
+        $db,
+        "SELECT * FROM sell WHERE user_id = ? AND order_code = ? AND vazeyat = 'در انتظار پرداخت' ORDER BY sell_id ASC"
+    );
+    mysqli_stmt_bind_param($stmt, 'ss', $uid, $code);
+    mysqli_stmt_execute($stmt);
+    $res = mysqli_stmt_get_result($stmt);
+    $lines = [];
+    while ($row = mysqli_fetch_assoc($res)) {
+        $lines[] = $row;
     }
-    store_flash('error', 'تایید سفارش ممکن نشد.');
-    store_redirect('payment.php?order=' . urlencode($code));
+    mysqli_stmt_close($stmt);
+
+    if (!$lines) {
+        store_flash('error', 'سفارش قابل پرداخت یافت نشد.');
+        store_redirect('payment.php?order=' . urlencode($code));
+    }
+
+    $summary = store_order_summary_from_lines($db, $lines);
+    $callback = 'payment-callback.php';
+    $gateway = store_payment_gateway($db);
+    $init = $gateway->initiate($code, $user['id'], (int) $summary['payable'], $callback);
+    if (!$init['ok']) {
+        store_flash('error', 'شروع پرداخت ممکن نشد.');
+        store_redirect('payment.php?order=' . urlencode($code));
+    }
+    $_SESSION['pending_payment_ref'] = $init['ref'];
+    store_redirect($init['redirect_url']);
 }
 
 $lines = [];
@@ -58,7 +81,7 @@ $flash = store_get_flash();
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ثبت سفارش | امیر اکسسوری</title>
+    <title>پرداخت سفارش | امیر اکسسوری</title>
     <link rel="stylesheet" href="./styles/app.css">
     <link rel="stylesheet" href="./swiper/swiper.css">
     <script>
@@ -80,7 +103,7 @@ $flash = store_get_flash();
         <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
             <li><a href="index.php" class="text-sm text-gray-700 dark:text-gray-400">صفحه اصلی</a></li>
             <li><a href="shopping-cart.php" class="ms-2 text-sm text-gray-700 dark:text-gray-400">سبد خرید</a></li>
-            <li><span class="ms-2 text-sm text-gray-500">ثبت سفارش</span></li>
+            <li><span class="ms-2 text-sm text-gray-500">پرداخت</span></li>
         </ol>
     </nav>
 
@@ -114,8 +137,8 @@ $flash = store_get_flash();
             <?php endforeach; ?>
 
             <div class="rounded-lg bg-slate-50 dark:bg-gray-900 p-4 text-sm text-gray-600 dark:text-gray-300">
-                <p class="font-DanaMedium text-gray-800 dark:text-gray-100 mb-2">نحوه پرداخت</p>
-                <p>در حال حاضر پرداخت آنلاین فعال نیست. با ثبت سفارش، وضعیت «در انتظار پرداخت» ثبت می‌شود و پس از هماهنگی / واریز، توسط فروشگاه تایید خواهد شد.</p>
+                <p class="font-DanaMedium text-gray-800 dark:text-gray-100 mb-2">درگاه پرداخت</p>
+                <p>پرداخت از طریق درگاه شبیه‌سازی‌شده انجام می‌شود. سفارش فقط پس از تایید موفق تراکنش به «پرداخت شده» تغییر می‌کند — باز کردن صفحه موفقیت به‌تنهایی کافی نیست.</p>
             </div>
         </div>
 
@@ -133,10 +156,10 @@ $flash = store_get_flash();
             <form method="post" action="payment.php">
                 <?= store_csrf_field() ?>
                 <input type="hidden" name="order_code" value="<?= e($orderCode) ?>">
-                <input type="hidden" name="confirm_order" value="1">
+                <input type="hidden" name="start_payment" value="1">
                 <button type="submit"
                     class="w-full mt-2 flex items-center gap-x-1 justify-center bg-blue-500 text-white hover:bg-blue-600 transition-all rounded-lg shadow py-2">
-                    ثبت نهایی سفارش
+                    ورود به درگاه پرداخت
                     <svg class="w-5 h-5"><use href="#shopping-bag"></use></svg>
                 </button>
             </form>

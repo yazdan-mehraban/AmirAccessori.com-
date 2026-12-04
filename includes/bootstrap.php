@@ -10,10 +10,13 @@ if (session_status() !== PHP_SESSION_ACTIVE && !headers_sent()) {
 
 date_default_timezone_set('Asia/Tehran');
 
+require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/categories.php';
 require_once __DIR__ . '/csrf.php';
+require_once __DIR__ . '/services/PaymentGateway.php';
+require_once __DIR__ . '/services/SmsService.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/products.php';
 require_once __DIR__ . '/cart.php';

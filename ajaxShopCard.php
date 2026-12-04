@@ -100,10 +100,14 @@ if (isset($_GET['shop-menu'])) {
                 <h2 class="font-DanaMedium text-xl">سبد خرید</h2>
                 <p class="text-gray-400">(' . (int) $cart['count'] . ' کالا)</p>
             </span>
-            <a href="shopping-cart.php?del=all" class="flex items-center gap-x-1 text-red-600 dark:text-white">
-                <span class="mt-1 font-DanaMedium">حذف همه</span>
-                <svg class="w-5 h-5"><use href="#trash"></use></svg>
-            </a>
+            <form method="post" action="shopping-cart.php" class="inline">
+                ' . store_csrf_field() . '
+                <input type="hidden" name="cart_delete" value="all">
+                <button type="submit" class="flex items-center gap-x-1 text-red-600 dark:text-white">
+                    <span class="mt-1 font-DanaMedium">حذف همه</span>
+                    <svg class="w-5 h-5"><use href="#trash"></use></svg>
+                </button>
+            </form>
         </div>
         <div id="productItem" class="w-full flex flex-col gap-y-4 child:p-2 lg:child:p-4">';
 
@@ -119,12 +123,12 @@ if (isset($_GET['shop-menu'])) {
             <div class="flex flex-col sm:flex-row items-center gap-6">
                 <div class="flex w-fit flex-col">
                     <img src="./images/products/' . e($item['image']) . '" class="w-36" alt="' . e($item['title']) . '">
-                    <button type="button" class="flex items-center justify-between gap-x-1 rounded-lg border border-gray-200 dark:border-white/20 py-1 px-2">
-                        <svg class="w-4 h-4 increment text-green-600" onclick="itemIncrease(' . (int) $item['sabad_id'] . ',' . (int) $item['tedad'] . ')">
+                    <button type="button" class="flex items-center justify-between gap-x-1 rounded-lg border border-gray-200 dark:border-white/20 py-1 px-2" data-cart-qty="' . (int) $item['sabad_id'] . '">
+                        <svg class="w-4 h-4 text-green-600 cursor-pointer" data-cart-inc="' . (int) $item['sabad_id'] . '">
                             <use href="#plus"></use>
                         </svg>
                         <input type="number" min="1" max="20" value="' . (int) $item['tedad'] . '" class="custom-input mr-8 text-lg bg-transparent" readonly>
-                        <svg class="w-4 h-4 decrement text-red-500" onclick="itemDecrease(' . (int) $item['sabad_id'] . ',' . (int) $item['tedad'] . ')">
+                        <svg class="w-4 h-4 text-red-500 cursor-pointer" data-cart-dec="' . (int) $item['sabad_id'] . '">
                             <use href="#minus"></use>
                         </svg>
                     </button>
@@ -146,9 +150,13 @@ if (isset($_GET['shop-menu'])) {
                 </div>
             </div>
             <div class="hidden sm:flex items-end justify-between flex-col">
-                <a href="shopping-cart.php?del=' . (int) $item['sabad_id'] . '">
-                    <svg class="w-5 h-5 cursor-pointer"><use href="#x-mark"></use></svg>
-                </a>
+                <form method="post" action="shopping-cart.php">
+                    ' . store_csrf_field() . '
+                    <input type="hidden" name="cart_delete" value="' . (int) $item['sabad_id'] . '">
+                    <button type="submit" title="حذف">
+                        <svg class="w-5 h-5 cursor-pointer"><use href="#x-mark"></use></svg>
+                    </button>
+                </form>
             </div>
         </div>';
     }

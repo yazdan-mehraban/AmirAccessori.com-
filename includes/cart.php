@@ -107,7 +107,10 @@ function store_cart_update_qty(mysqli $db, int $userId, int $sabadId, int $qty):
     $table = (string) $row['miz'];
     $product = store_get_product($db, $table, (int) $row['product_id'], true);
     if ($product && isset($product['stock'])) {
-        $qty = min($qty, max(1, (int) $product['stock']));
+        $qty = min($qty, max(0, (int) $product['stock']));
+        if ($qty < 1) {
+            return store_cart_remove_item($db, $userId, $sabadId);
+        }
     }
 
     $upd = mysqli_prepare($db, 'UPDATE sabad SET tedad = ? WHERE sabad_id = ? AND user_id = ?');
@@ -115,6 +118,30 @@ function store_cart_update_qty(mysqli $db, int $userId, int $sabadId, int $qty):
     $ok = mysqli_stmt_execute($upd);
     mysqli_stmt_close($upd);
     return $ok;
+}
+
+/**
+ * Relative cart quantity change (+1 / -1). Reads current DB qty to avoid stale client races.
+ */
+function store_cart_adjust_qty(mysqli $db, int $userId, int $sabadId, int $delta): bool
+{
+    if ($userId < 1 || $sabadId < 1 || $delta === 0) {
+        return false;
+    }
+    $delta = $delta > 0 ? 1 : -1;
+
+    $stmt = mysqli_prepare($db, 'SELECT tedad FROM sabad WHERE sabad_id = ? AND user_id = ? LIMIT 1');
+    mysqli_stmt_bind_param($stmt, 'ii', $sabadId, $userId);
+    mysqli_stmt_execute($stmt);
+    $res = mysqli_stmt_get_result($stmt);
+    $row = mysqli_fetch_assoc($res);
+    mysqli_stmt_close($stmt);
+    if (!$row) {
+        return false;
+    }
+
+    $next = (int) $row['tedad'] + $delta;
+    return store_cart_update_qty($db, $userId, $sabadId, $next);
 }
 
 function store_cart_remove_item(mysqli $db, int $userId, int $sabadId): bool

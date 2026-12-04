@@ -65,12 +65,17 @@ if (isset($_POST['shomare'])){
   $shomare = trim((string) $_POST['shomare']);
   setcookie('shomare', $shomare , time() + (86400 * 30), "/");
   $ok = 0;
+  $otpHint = '';
   $chk = mysqli_prepare($db, 'SELECT id FROM users WHERE phonenumber = ? LIMIT 1');
   mysqli_stmt_bind_param($chk, 's', $shomare);
   mysqli_stmt_execute($chk);
   $chkRes = mysqli_stmt_get_result($chk);
   if (mysqli_fetch_assoc($chkRes)) {
     $ok = 1;
+    $issued = store_issue_login_otp($shomare);
+    if (!empty($issued['hint'])) {
+      $otpHint = '<p class="mt-3 text-sm text-amber-600">حالت شبیه‌سازی SMS — کد: <strong>' . e((string) $issued['hint']) . '</strong></p>';
+    }
   }
   mysqli_stmt_close($chk);
   if($ok==1){
@@ -94,11 +99,13 @@ if (isset($_POST['shomare'])){
       </div>
       <div class="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
         <p class="mb-2 text-gray-800 dark:text-gray-100 font-DanaMedium text-lg">کد تایید را وارد کنید</p>
-        <form id="otp-form" action="confirm-code.php?shomare='.$shomare.'" method="POST">
+        <form id="otp-form" action="confirm-code.php" method="POST">
+          <input type="hidden" name="shomaremobile" value="' . e($shomare) . '"/>
           <label for="email" class="block text-sm/6 font-medium text-gray-500 dark:text-gray-300">
-            برای شماره تلفن شما یک رمز یکبار مصرف پیامک شده است 
+            کد یکبار مصرف برای شماره شما صادر شد (از طریق سرویس پیامک شبیه‌سازی‌شده).
             کد را وارد کنید 
           </label>
+          ' . $otpHint . '
           <div dir="ltr" class="flex items-center justify-between gap-4 mt-5">
             <input type="text" class="otp-input" pattern="\d*" maxlength="1" name="code1" />
             <input type="text" class="otp-input" maxlength="1" name="code2"/>
@@ -158,13 +165,13 @@ if (isset($_POST['shomare'])){
       ';
     };
 }
-if(isset($_POST['code1']) && isset($_GET['shomare'])){
+if (isset($_POST['code1']) && (isset($_POST['shomaremobile']) || isset($_GET['shomare']))) {
 $code1=(int)$_POST['code1'] * 10000;
 $code2=(int)$_POST['code2'] * 1000;
 $code3=(int)$_POST['code3'] * 100;
 $code4=(int)$_POST['code4'] * 10;
 $code5=(int)$_POST['code5'];
-$final_number = trim((string) $_GET['shomare']);
+$final_number = trim((string) ($_POST['shomaremobile'] ?? $_GET['shomare'] ?? ''));
 $final= (string) ($code1 + $code2 + $code3 + $code4 + $code5);
 $ok = 0;
 if(store_attempt_login($db, $final_number, $final)){
@@ -194,7 +201,7 @@ if(store_attempt_login($db, $final_number, $final)){
     ';
 
     echo '<meta http-equiv="refresh" content="0; url=index.php">';
-}elseif(!isset($_POST['code3']) || !isset($_GET['shomare'])){
+} else {
   echo '
     <div
       class="relative w-[27rem] mx-5 flex flex-col justify-center py-8 px-4 md:px-8 bg-white dark:bg-gray-800 shadow-md rounded-xl">
@@ -215,7 +222,7 @@ if(store_attempt_login($db, $final_number, $final)){
       </div>
       <div class="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
         <p class="mb-2 text-gray-800 dark:text-gray-100 font-DanaMedium text-lg"> کد وارد شده اشتباه است  </p>
-        <form id="otp-form" action="confirm-code.php?shomare=' . urlencode($final_number) . '" method="POST">
+        <form id="otp-form" action="confirm-code.php" method="POST">
           <label for="email" class="block text-sm/6 font-medium text-gray-500 dark:text-gray-300">
             لطفا آن را به درستی وارد کنید 
           </label>

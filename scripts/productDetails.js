@@ -66,23 +66,40 @@
 
     if (addToCartForm) {
         addToCartForm.addEventListener("submit", (event) => {
+            event.preventDefault();
             syncQty();
 
-            if (!wrap) return;
-
-            const required = wrap.dataset.optionRequired === "1";
             const choiceValue = (formChoice && formChoice.value) || (selectedInput && selectedInput.value) || "";
-            if (required && !choiceValue) {
-                event.preventDefault();
+            if (wrap && wrap.dataset.optionRequired === "1" && !choiceValue) {
                 const message = wrap.dataset.requiredMessage || "لطفاً گزینه محصول را انتخاب کنید";
                 if (optionError) {
                     optionError.textContent = message;
                     optionError.classList.remove("hidden");
+                } else if (typeof storeNotify === "function") {
+                    storeNotify(message, "warning");
                 } else if (typeof Swal !== "undefined") {
                     Swal.fire({ icon: "warning", title: message, confirmButtonText: "باشه" });
                 } else {
                     alert(message);
                 }
+                return;
+            }
+
+            const productId = (document.getElementById("product_id") || {}).value || "";
+            const type = (document.getElementById("type") || {}).value || "";
+            const tedad = (tedadInput && tedadInput.value) || "1";
+            const submitBtn = document.getElementById("add-to-cart");
+            if (submitBtn) submitBtn.disabled = true;
+
+            if (typeof storeAddToCart === "function") {
+                storeAddToCart({ productId, type, tedad, choice: choiceValue }, function () {
+                    if (submitBtn && !submitBtn.hasAttribute("data-keep-disabled")) {
+                        submitBtn.disabled = false;
+                    }
+                });
+            } else {
+                // Fallback for environments without header helpers
+                addToCartForm.submit();
             }
         });
     }

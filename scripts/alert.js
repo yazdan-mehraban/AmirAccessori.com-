@@ -8,6 +8,11 @@ function showAlert(title, text, icon, showCancel = false) {
         cancelButtonColor: isDarkMode ? '#f44336' : '#d33',
     };
 
+    if (typeof Swal === 'undefined') {
+        alert((title ? title + '\n' : '') + (text || ''));
+        return;
+    }
+
     Swal.fire({
         title: title,
         text: text,
@@ -22,8 +27,8 @@ function showAlert(title, text, icon, showCancel = false) {
     });
 }
 
+// Demo / legacy alert triggers only — never bind real checkout controls like #add-to-cart.
 const alerts = {
-    'add-to-cart': ['افزوده شد!', 'محصول به سبد خرید اضافه شد.', 'success'],
     'remove-from-cart': ['حذف شد!', 'محصول از سبد خرید حذف شد.', 'info', true],
     'registration-success': ['ثبت‌نام موفق!', 'شما با موفقیت ثبت‌نام کردید.', 'success'],
     'login-fail': ['ورود ناموفق!', 'لطفاً اطلاعات خود را بررسی کنید.', 'error'],
@@ -32,7 +37,9 @@ const alerts = {
 };
 
 Object.keys(alerts).forEach(id => {
-    document.getElementById(id).addEventListener('click', function () {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('click', function () {
         showAlert(...alerts[id]);
     });
 });

@@ -161,3 +161,112 @@ function store_cart_clear(mysqli $db, int $userId): bool
     mysqli_stmt_close($stmt);
     return $ok;
 }
+
+/**
+ * Add (or merge quantity into) a cart line. Single source of truth for sell.php + AJAX.
+ *
+ * @return array{ok:bool,error:?string,message:string,needs_option:bool,count:int,payable:int}
+ */
+function store_cart_add_item(
+    mysqli $db,
+    int $userId,
+    int $productId,
+    string $type,
+    int $tedad = 1,
+    string $choiceRaw = ''
+): array {
+    $emptyTotals = ['count' => 0, 'payable' => 0];
+    $fail = static function (string $error, string $message, bool $needsOption = false) use ($emptyTotals): array {
+        return [
+            'ok' => false,
+            'error' => $error,
+            'message' => $message,
+            'needs_option' => $needsOption,
+            'count' => $emptyTotals['count'],
+            'payable' => $emptyTotals['payable'],
+        ];
+    };
+
+    if ($userId < 1) {
+        return $fail('login', 'برای افزودن به سبد خرید ابتدا وارد شوید.');
+    }
+
+    $tedad = max(1, min(20, $tedad));
+    $table = store_type_to_table($type);
+    if ($table === '' || $productId < 1) {
+        return $fail('invalid', 'محصول نامعتبر است.');
+    }
+
+    $product = store_get_product($db, $table, $productId, true);
+    if (!$product) {
+        return $fail('not_found', 'محصول یافت نشد.');
+    }
+
+    $stock = (int) ($product['stock'] ?? 100);
+    if ($stock < 1) {
+        return $fail('stock', 'این محصول موجود نیست.');
+    }
+
+    $choice = '';
+    if (product_requires_option($table)) {
+        $validation = product_validate_choice($db, $table, $productId, $choiceRaw);
+        if (!$validation['ok']) {
+            $options = product_parse_option_list((string) ($product['list'] ?? ''));
+            $needsOption = count($options) > 0;
+            return $fail('option', (string) $validation['error'], $needsOption);
+        }
+        $choice = (string) $validation['choice'];
+    }
+
+    $existingStmt = mysqli_prepare(
+        $db,
+        'SELECT sabad_id, tedad FROM sabad WHERE user_id = ? AND product_id = ? AND miz = ? AND choice = ? LIMIT 1'
+    );
+    mysqli_stmt_bind_param($existingStmt, 'iiss', $userId, $productId, $table, $choice);
+    mysqli_stmt_execute($existingStmt);
+    $existingRes = mysqli_stmt_get_result($existingStmt);
+    $existing = mysqli_fetch_assoc($existingRes);
+    mysqli_stmt_close($existingStmt);
+
+    if ($existing) {
+        $newTedad = (int) $existing['tedad'] + $tedad;
+        if ($newTedad > 20) {
+            $newTedad = 20;
+        }
+        if ($newTedad > $stock) {
+            $newTedad = $stock;
+        }
+        $sabadId = (int) $existing['sabad_id'];
+        $updateStmt = mysqli_prepare($db, 'UPDATE sabad SET tedad = ? WHERE sabad_id = ? AND user_id = ?');
+        mysqli_stmt_bind_param($updateStmt, 'iii', $newTedad, $sabadId, $userId);
+        $ok = mysqli_stmt_execute($updateStmt);
+        mysqli_stmt_close($updateStmt);
+        if (!$ok) {
+            return $fail('db', 'به‌روزرسانی سبد خرید ناموفق بود.');
+        }
+    } else {
+        if ($tedad > $stock) {
+            $tedad = $stock;
+        }
+        $insertStmt = mysqli_prepare(
+            $db,
+            'INSERT INTO sabad (user_id, product_id, tedad, miz, choice) VALUES (?, ?, ?, ?, ?)'
+        );
+        mysqli_stmt_bind_param($insertStmt, 'iiiss', $userId, $productId, $tedad, $table, $choice);
+        $ok = mysqli_stmt_execute($insertStmt);
+        mysqli_stmt_close($insertStmt);
+        if (!$ok) {
+            return $fail('db', 'افزودن به سبد خرید ناموفق بود.');
+        }
+    }
+
+    $totals = store_cart_totals($db, $userId);
+    return [
+        'ok' => true,
+        'error' => null,
+        'message' => 'محصول به سبد خرید اضافه شد.',
+        'needs_option' => false,
+        'count' => (int) $totals['count'],
+        'payable' => (int) $totals['payable'],
+    ];
+}

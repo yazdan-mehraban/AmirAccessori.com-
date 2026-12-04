@@ -14,34 +14,7 @@ $table = store_type_to_table($type);
 if ($table === '') {
     store_redirect('404.php');
 }
-$massage = '';
-if (isset($_GET['fav'])) {
-    if (store_is_logged_in()) {
-        $productId = (int) $_GET['fav'];
-        $userId = (string) store_user_id();
-        $check = mysqli_prepare($db, 'SELECT fav_id FROM favorite WHERE product_id = ? AND user_id = ? AND miz = ? LIMIT 1');
-        mysqli_stmt_bind_param($check, 'iss', $productId, $userId, $table);
-        mysqli_stmt_execute($check);
-        $checkRes = mysqli_stmt_get_result($check);
-        $bud = mysqli_fetch_assoc($checkRes);
-        mysqli_stmt_close($check);
-        if ($bud) {
-            $del = mysqli_prepare($db, 'DELETE FROM favorite WHERE product_id = ? AND user_id = ? AND miz = ?');
-            mysqli_stmt_bind_param($del, 'iss', $productId, $userId, $table);
-            mysqli_stmt_execute($del);
-            mysqli_stmt_close($del);
-            $massage = 'محصول از علاقه‌مندی‌های شما حذف شد.';
-        } else {
-            $ins = mysqli_prepare($db, 'INSERT INTO favorite (user_id, product_id, miz) VALUES (?, ?, ?)');
-            mysqli_stmt_bind_param($ins, 'sis', $userId, $productId, $table);
-            mysqli_stmt_execute($ins);
-            mysqli_stmt_close($ins);
-            $massage = 'محصول به علاقه‌مندی‌ها اضافه شد.';
-        }
-    } else {
-        $massage = 'برای افزودن به علاقه‌مندی‌ها ابتدا وارد شوید.';
-    }
-}
+// Wishlist is handled asynchronously via ajax.php?favorite_toggle (see header.js helpers).
 ?>
 
 <!doctype html>
@@ -788,11 +761,6 @@ if (isset($_GET['fav'])) {
             xmlhttp.open("GET", "ajaxShopCard.php?type=" + encodeURIComponent(type) + "&brand=" + encodeURIComponent(brand) + "&sort=" + encodeURIComponent(sort), true);
             xmlhttp.send();
         }
-        function productFavorite(id){}
-        function alertFav(){
-            alert("برای اضافه کردن محصولات به علاقمندی ها باید ابتدا اکانت بسازید");
-        }
-        function addCard(){}
         function shopFilters(filter){
             let type = document.getElementById('type').value;
             document.getElementById('brand').value = filter;

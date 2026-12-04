@@ -6,28 +6,53 @@ require_once __DIR__ . '/includes/bootstrap.php';
 function store_render_product_card(array $row, string $type, array $favoriteIds, string $brandParam): string
 {
     $id = (int) $row['id'];
-    $favStyle = in_array($id, $favoriteIds, true) ? 'background-color:red' : '';
-    $brandQ = $brandParam !== '' ? '&brand=' . urlencode($brandParam) : '';
+    $isFav = in_array($id, $favoriteIds, true);
+    $favClass = $isFav ? ' redheart' : '';
+    $favStyle = $isFav ? 'background-color:red' : '';
     $unit = store_product_unit_price((int) $row['price'], (int) $row['discount']);
     $stock = (int) ($row['stock'] ?? 100);
     $outOfStock = $stock < 1;
+    $table = store_type_to_table($type);
+    $options = product_parse_option_list((string) ($row['list'] ?? ''));
+    $needsChoice = $table !== '' && product_requires_option($table) && count($options) > 0;
+
+    if ($outOfStock) {
+        $cartControl = '
+            <span class="rounded-full p-1.5 app-border inline-flex opacity-40 cursor-not-allowed" title="ناموجود">
+                <svg class="size-4"><use href="#shopping-cart"></use></svg>
+            </span>';
+    } elseif ($needsChoice) {
+        $cartControl = '
+            <a href="product-details.php?type=' . e($type) . '&id=' . $id . '" class="rounded-full p-1.5 app-border app-hover inline-flex" title="انتخاب گزینه و افزودن به سبد">
+                <svg class="size-4"><use href="#shopping-cart"></use></svg>
+            </a>';
+    } else {
+        $cartControl = '
+            <button type="button" class="rounded-full p-1.5 app-border app-hover inline-flex"
+                data-add-cart data-product-id="' . $id . '" data-type="' . e($type) . '" data-tedad="1" title="افزودن به سبد">
+                <svg class="size-4"><use href="#shopping-cart"></use></svg>
+            </button>';
+    }
 
     return '
     <div class="product-card group">
         <div class="product-card_header">
             <div class="flex items-center gap-x-2">
                 <div class="tooltip">
-                    <a href="product-details.php?type=' . e($type) . '&id=' . $id . '" class="rounded-full p-1.5 app-border app-hover inline-flex">
-                        <svg class="size-4"><use href="#shopping-cart"></use></svg>
-                    </a>
+                    ' . $cartControl . '
                     <div class="tooltiptext">سبد خرید</div>
                 </div>
                 <div class="tooltip">
-                    <a href="shop.php?fav=' . $id . '&type=' . e($type) . $brandQ . '">
-                        <button type="button" class="rounded-full p-1.5 app-border app-hover" style="' . e($favStyle) . '">
-                            <svg class="size-4"><use href="#heart"></use></svg>
-                        </button>
-                    </a>
+                    <button type="button"
+                        class="rounded-full p-1.5 app-border app-hover' . $favClass . '"
+                        style="' . e($favStyle) . '"
+                        data-fav-toggle
+                        data-product-id="' . $id . '"
+                        data-type="' . e($type) . '"
+                        data-favorited="' . ($isFav ? '1' : '0') . '"
+                        aria-label="علاقه‌مندی">
+                        <svg class="size-4"><use href="#heart"></use></svg>
+                    </button>
                     <div class="tooltiptext">علاقه‌مندی</div>
                 </div>
             </div>
@@ -194,7 +219,7 @@ if (isset($_GET['type'])) {
     $type = (string) $_GET['type'];
     $table = store_type_to_table($type);
     if ($table === '') {
-        echo '<div class="col-span-full text-center text-gray-500 py-8">دسته‌بندی نامعتبر است.</div>';
+        echo '<div class="text-center text-gray-500 py-8" style="grid-column: 1 / -1">دسته‌بندی نامعتبر است.</div>';
         exit;
     }
 
@@ -222,14 +247,15 @@ if (isset($_GET['type'])) {
 
     $result = store_list_products($db, $table, $brand !== '' ? $brand : null, $sort, $minPrice, $maxPrice, $page, 24);
     if (!$result['items']) {
-        echo '<div class="col-span-full text-center text-gray-500 py-10">
+        // grid-column spans the full track — project CSS has no Tailwind col-span-full utility.
+        echo '<div class="text-center text-gray-500 py-10" style="grid-column: 1 / -1">
             <p class="font-DanaMedium text-lg">محصولی با این فیلترها یافت نشد.</p>
             <p class="text-sm mt-2">فیلترها را تغییر دهید یا همه برندها را انتخاب کنید.</p>
         </div>';
         exit;
     }
 
-    echo '<div class="col-span-full text-sm text-gray-500 mb-2">' . (int) $result['total'] . ' کالا</div>';
+    echo '<div class="text-sm text-gray-500 mb-2" style="grid-column: 1 / -1">' . (int) $result['total'] . ' کالا</div>';
     foreach ($result['items'] as $row) {
         echo store_render_product_card($row, $type, $favoriteIds, $brand);
     }

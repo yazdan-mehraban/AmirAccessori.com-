@@ -19,9 +19,10 @@ require_once __DIR__ . '/services/PaymentGateway.php';
 require_once __DIR__ . '/services/SmsService.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/products.php';
-require_once __DIR__ . '/cart.php';
-require_once __DIR__ . '/orders.php';
 require_once dirname(__DIR__) . '/product_options.php';
+require_once __DIR__ . '/cart.php';
+require_once __DIR__ . '/favorites.php';
+require_once __DIR__ . '/orders.php';
 
 store_ensure_schema($db);
 store_bootstrap_auth($db);

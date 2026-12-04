@@ -1,18 +1,90 @@
 <?php
+declare(strict_types=1);
+
 require_once __DIR__ . '/includes/bootstrap.php';
+
+/**
+ * Collect real catalog items for the homepage showcase (no hardcoded demos).
+ *
+ * @return list<array>
+ */
+function home_featured_products(mysqli $db, int $limit = 8): array
+{
+    $types = ['POD SYSTEM', 'VAPE', 'NIC SALT', 'juice', 'IQOS', 'podyekbar', 'POD MOD', 'COIL'];
+    $items = [];
+    $seen = [];
+
+    foreach ($types as $type) {
+        $table = store_type_to_table($type);
+        if ($table === '') {
+            continue;
+        }
+        $result = store_list_products($db, $table, null, 'newest', null, null, 1, 3);
+        foreach ($result['items'] as $row) {
+            $key = $table . ':' . (int) $row['id'];
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+            $row['home_type'] = $type;
+            $items[] = $row;
+            if (count($items) >= $limit) {
+                return $items;
+            }
+        }
+    }
+
+    return $items;
+}
+
+$featuredProducts = home_featured_products($db, 8);
+
+$homeCategories = [
+    [
+        'type' => 'POD SYSTEM',
+        'label' => 'پاد سیستم',
+        'image' => 'images/home/home-cat-pod.jpg',
+    ],
+    [
+        'type' => 'VAPE',
+        'label' => 'ویپ',
+        'image' => 'images/home/home-cat-vape.jpg',
+    ],
+    [
+        'type' => 'IQOS',
+        'label' => 'آیکاس',
+        'image' => 'images/home/home-cat-iqos.jpg',
+    ],
+    [
+        'type' => 'juice',
+        'label' => 'جویس',
+        'image' => 'images/home/home-cat-juice.jpg',
+    ],
+    [
+        'type' => 'NIC SALT',
+        'label' => 'نیکوتین سالت',
+        'image' => 'images/home/home-cat-salt.jpg',
+    ],
+    [
+        'type' => 'podyekbar',
+        'label' => 'پاد یکبار مصرف',
+        'image' => 'images/home/home-cat-disposable.jpg',
+    ],
+];
 ?>
 <!doctype html>
-<html lang="en" dir="rtl">
+<html lang="fa" dir="rtl">
 
 <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title> امیر اکسسوری  </title>
+    <title>امیر اکسسوری | فروشگاه تخصصی پاد و ویپ</title>
+    <meta name="description" content="امیر اکسسوری — فروشگاه تخصصی پاد سیستم، ویپ، سالت و لوازم جانبی با تمرکز روی کیفیت و تجربه خرید مدرن.">
     <link rel="stylesheet" href="./styles/app.css">
-    <!-- link -->
+    <link rel="stylesheet" href="./styles/home.css">
     <link rel="stylesheet" href="./swiper/swiper.css">
-    <!-- ==========================  DARK MODE SCRIPT ============================= -->
+    <link rel="preload" as="image" href="./images/home/home-hero.jpg">
     <script type="text/javascript">
         if (
             localStorage.theme === "dark" ||
@@ -26,191 +98,202 @@ require_once __DIR__ . '/includes/bootstrap.php';
     </script>
 </head>
 
-<body>
-    <!-- ALL ICONS  -->
+<body class="home-page">
     <?php include('icons.php'); ?>
-    <!-- Header -->
-<?php  include('header.php'); ?>
-    <!-- Mobile -->
-<?php include('mobile.php')  ?>
-        <!-- Slider -->
-        <div class="px-3 lg:container group w-full mt-4 lg:mt-10">
-            <div dir="rtl" class="swiper header-slider h-52 md:h-96 cursor-pointer">
-                <div class="swiper-wrapper">
-                    <a href="shop.php?type=POD SYSTEM" class="swiper-slide">
-                        <img src="./images/slider/1.webp" class="rounded-xl" alt="">
-                    </a >
-                    <a href="shop.php?type=VAPE" class="swiper-slide">
-                        <img src="./images/slider/2.webp" class="rounded-xl" alt="">
-                    </a >
-                    <a href="shop.php?type=NIC SALT" class="swiper-slide">
-                        <img src="./images/slider/3.webp" class="rounded-xl" alt="">
-                    </a >
-                    <a href="shop.php?type=podyekbar" class="swiper-slide">
-                        <img src="./images/slider/4.webp" class="rounded-xl" alt="">
-                    </a >
-                </div>
-                <div class="swiper-pagination-wrapper">
-                    <div class="swiper-pagination"></div>
-                </div>
-
-                <!-- Swiper Navigation -->
-                <div
-                    class="absolute z-10 bottom-5 opacity-0 invisible group-hover:opacity-100 transition-all duration-300 group-hover:visible right-6 hidden lg:flex items-center gap-x-2 child:flex-center child:w-9 child:h-9 child:cursor-pointer child:bg-white child:dark:bg-gray-800 child:text-gray-700 child:dark:text-gray-200 child:rounded-full child:shadow child-hover:text-blue-600 child-hover:dark:text-blue-500">
-                    <button class="button-prev">
-                        <svg class="size-5 -rotate-90">
-                            <use href="#chevron" />
-                        </svg>
-                    </button>
-                    <button class="button-next">
-                        <svg class="size-5 rotate-90">
-                            <use href="#chevron" />
-                        </svg>
-                    </button>
-                </div>
-
-            </div>
-        </div>
+    <?php include('header.php'); ?>
+    <?php include('mobile.php'); ?>
     </header>
 
-    <!-- Main -->
-    <main class="relative">
-        <!-- CATEGORY -->
-        <section class="mx-4 lg:container mt-20">
-            <!-- SECTION TITLE -->
-            <div
-                class="flex flex-col gap-y-4 xs:flex-row items-center justify-between w-full text-center xs:text-start">
-                <div class="flex items-center gap-x-2 sm:gap-x-4">
-                    <span class="size-12 hidden xs:flex rounded-lg bg-white shadow-lg dark:bg-gray-800 flex-center">
-                        <svg class="size-7 text-gray-700 dark:text-gray-100">
-                            <use href="#squares"></use>
-                        </svg>
-                    </span>
-                    <div class="space-y-1 md:space-y-1">
-                        <h3 class="text-xl md:text-2xl font-MorabbaMedium text-gray-800 dark:text-gray-50">دسـته بندی
-                            هـای
-                            <span class="text-blue-600 dark:text-blue-500">محبوب</span>
-                        </h3>
-                        <p class="text-sm text-gray-500 dark:text-gray-300">جدیدترین و بروزترین دسته بندی ها</p>
-                    </div>
-                </div>
-                <div class="w-full xs:w-auto flex justify-center items-center gap-x-2">
-                    <a href="#"
-                        class="group shadow-xl text-sm md:text-base flex gap-x-1.5 items-center px-2 h-10 md:px-3 text-white bg-blue-600 rounded-xl">
-                        <p>مشاهده همه</p>
-                        <span
-                            class="w-7 h-7 rounded-full bg-blue-500 flex-center md:group-hover:-translate-x-1 transition-transform duration-300">
-                            <svg class="size-5">
-                                <use href="#arrow" />
-                            </svg>
-                        </span>
+    <main>
+        <!-- HERO -->
+        <section class="home-hero" aria-label="معرفی امیر اکسسوری">
+            <div class="home-hero__media">
+                <img src="./images/home/home-hero.jpg" alt="" width="1920" height="1080" decoding="async" fetchpriority="high">
+            </div>
+            <div class="home-hero__shade" aria-hidden="true"></div>
+            <div class="home-hero__content">
+                <p class="home-hero__brand"><em>امیر</em> اکسسوری</p>
+                <h1 class="home-hero__title">تجربه‌ای دقیق و مدرن از دنیای پاد و ویپ</h1>
+                <p class="home-hero__lead">
+                    انتخاب محصولات اصل، نمایش شفاف قیمت و مسیری ساده تا سبد خرید — برای کسانی که کیفیت را جدی می‌گیرند.
+                </p>
+                <div class="home-hero__actions">
+                    <a class="home-btn home-btn--primary" href="shop.php?type=<?= urlencode('POD SYSTEM') ?>">
+                        ورود به فروشگاه
+                        <svg><use href="#arrow"></use></svg>
+                    </a>
+                    <a class="home-btn home-btn--ghost" href="shop.php?type=VAPE">
+                        مشاهده ویپ‌ها
+                        <svg><use href="#shopping-bag"></use></svg>
                     </a>
                 </div>
             </div>
-            <!-- ITEMS -->
-            <div
-                class="flex items-center justify-evenly flex-wrap mt-12 child:mb-8 gap-x-8 child:items-center child:flex-col child:duration-300 child:cursor-pointer child:gap-y-1 child:text-gray-800 child:dark:text-gray-300 child:relative">
-                <a href="shop.php?type=POD SYSTEM" class="group flex">
-                    <img src="./images/category/12.webp"
-                        class="w-[100px] h-[100px] lg:w-[120px] lg:h-[120px] object-cover group-hover:grayscale group-hover:opacity-90 duration-300"
-                        alt="category1" />
-                    <p class="pt-1 text-sm lg:text-lg line-clamp-1">
-                        Podsystem
-                    </p>
-                </a>
-                <a href="shop.php?type=VAPE" class="group flex">
-                    <img src="./images/category/11.png"
-                        class="w-[100px] h-[100px] lg:w-[120px] lg:h-[120px] object-cover group-hover:grayscale group-hover:opacity-90 duration-300"
-                        alt="category1" />
-                    <p class="pt-1 text-sm lg:text-lg line-clamp-1">
-                        Vape 
-                    </p>
-                </a>
-                <a href="shop.php?type=IQOS" class="group flex">
-                    <img src="./images/category/iqos11.png"
-                        class="w-[100px] h-[100px] lg:w-[120px] lg:h-[120px] object-cover group-hover:grayscale group-hover:opacity-90 duration-300"
-                        alt="category1" />
-                    <p class="pt-1 text-sm lg:text-lg line-clamp-1">
-                        Iqos  | سیگار الکترونیک 
-                    </p>
-                </a>
-                <a href="shop.php?type=juice" class="group flex">
-                    <img src="./images/category/10.png"
-                        class="w-[100px] h-[100px] lg:w-[120px] lg:h-[120px] object-cover group-hover:grayscale group-hover:opacity-90 duration-300"
-                        alt="category1" />
-                    <p class="pt-1 text-sm lg:text-lg line-clamp-1">
-                        JUICE | جویس
-                    </p>
-                </a>
-                <a href="shop.php?type=NIC SALT" class="group flex">
-                    <img src="./images/category/9.webp"
-                        class="w-[100px] h-[100px] lg:w-[120px] lg:h-[120px] object-cover group-hover:grayscale group-hover:opacity-90 duration-300"
-                        alt="category1" />
-                    <p class="pt-1 text-sm lg:text-lg line-clamp-1">
-                        NIC SALT | سالت نیکوتین
-                    </p>
-                </a>
-                <a href="shop.php?type=podyekbar" class="group flex">
-                    <img src="./images/category/8.webp"
-                        class="w-[100px] h-[100px] lg:w-[120px] lg:h-[120px] object-cover group-hover:grayscale group-hover:opacity-90 duration-300"
-                        alt="category1" />
-                    <p class="pt-1 text-sm lg:text-lg line-clamp-1">
-                         پاد یکبار مصرف
-                    </p>
+        </section>
 
-                </a>
-                
-             
+        <!-- CATEGORIES -->
+        <section class="home-section">
+            <div class="home-shell">
+                <div class="home-section__head home-reveal">
+                    <div>
+                        <p class="home-kicker">دسته‌بندی‌ها</p>
+                        <h2 class="home-section__title">مسیر سریع به محصولات</h2>
+                        <p class="home-section__sub">همان دسته‌بندی‌های فروشگاه، با ارائه بصری تازه</p>
+                    </div>
+                    <a class="home-link-more" href="shop.php?type=<?= urlencode('POD SYSTEM') ?>">
+                        همه محصولات
+                        <svg><use href="#arrow"></use></svg>
+                    </a>
+                </div>
+                <div class="home-cats">
+                    <?php foreach ($homeCategories as $cat): ?>
+                        <a class="home-cat home-reveal"
+                           href="shop.php?type=<?= urlencode($cat['type']) ?>">
+                            <img src="./<?= e($cat['image']) ?>"
+                                 alt="<?= e($cat['label']) ?>"
+                                 width="640" height="860" loading="lazy" decoding="async">
+                            <span class="home-cat__label"><?= e($cat['label']) ?></span>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
             </div>
         </section>
 
+        <!-- FEATURED PRODUCTS -->
+        <section class="home-section" style="padding-top: 0;">
+            <div class="home-shell">
+                <div class="home-section__head home-reveal">
+                    <div>
+                        <p class="home-kicker">منتخب فروشگاه</p>
+                        <h2 class="home-section__title">محصولات واقعی از موجودی فعلی</h2>
+                        <p class="home-section__sub">قیمت و تصویر مستقیماً از کاتالوگ فروشگاه خوانده می‌شود</p>
+                    </div>
+                    <a class="home-link-more" href="shop.php?type=<?= urlencode('POD SYSTEM') ?>">
+                        مشاهده فروشگاه
+                        <svg><use href="#arrow"></use></svg>
+                    </a>
+                </div>
 
-        <!-- BRAND -->
-        <section class="mx-4 lg:container mt-10 lg:mt-20">
+                <div class="home-products">
+                    <?php if (!$featuredProducts): ?>
+                        <div class="home-empty">فعلاً محصول فعالی برای نمایش وجود ندارد.</div>
+                    <?php else: ?>
+                        <?php foreach ($featuredProducts as $product): ?>
+                            <?php
+                            $pid = (int) $product['id'];
+                            $ptype = (string) ($product['home_type'] ?? $product['type'] ?? 'POD SYSTEM');
+                            $href = 'product-details.php?type=' . urlencode($ptype) . '&id=' . $pid;
+                            $listPrice = (int) $product['price'];
+                            $discount = (int) ($product['discount'] ?? 0);
+                            $unit = store_product_unit_price($listPrice, $discount);
+                            $img = (string) ($product['image'] ?? '');
+                            $brand = trim((string) ($product['brand'] ?? ''));
+                            ?>
+                            <a class="home-product home-reveal" href="<?= e($href) ?>">
+                                <div class="home-product__media">
+                                    <img src="./images/products/<?= e($img) ?>"
+                                         alt="<?= e((string) $product['title']) ?>"
+                                         width="400" height="400" loading="lazy" decoding="async">
+                                </div>
+                                <div class="home-product__body">
+                                    <?php if ($brand !== ''): ?>
+                                        <span class="home-product__brand"><?= e($brand) ?></span>
+                                    <?php endif; ?>
+                                    <h3 class="home-product__title"><?= e((string) $product['title']) ?></h3>
+                                    <div class="home-product__price">
+                                        <strong><?= number_format($unit) ?></strong>
+                                        <span>تومان</span>
+                                        <?php if ($discount > 0 && $unit < $listPrice): ?>
+                                            <del><?= number_format($listPrice) ?></del>
+                                        <?php endif; ?>
+                                    </div>
+                                    <span class="home-product__cta">
+                                        مشاهده محصول
+                                        <svg><use href="#arrow"></use></svg>
+                                    </span>
+                                </div>
+                            </a>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </section>
 
+        <!-- EDITORIAL (no invented discounts/prices) -->
+        <section class="home-section" style="padding-top: 0;">
+            <div class="home-shell">
+                <article class="home-editorial home-reveal">
+                    <div class="home-editorial__media">
+                        <img src="./images/home/home-editorial.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async">
+                    </div>
+                    <div class="home-editorial__shade" aria-hidden="true"></div>
+                    <div class="home-editorial__content">
+                        <p class="home-kicker">امیر اکسسوری</p>
+                        <h2>خریدی شفاف، انتخابی مطمئن</h2>
+                        <p>
+                            از پاد سیستم تا سالت و لوازم جانبی — تمرکز ما روی ارائه منظم محصولات، مسیر خرید ساده و پشتیبانی واقعی است.
+                            بدون شعارهای ساختگی؛ فقط تجربه فروشگاهی که کار می‌کند.
+                        </p>
+                        <a class="home-btn home-btn--primary" href="contact-us.php">
+                            ارتباط با فروشگاه
+                            <svg><use href="#arrow"></use></svg>
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </section>
 
-       
-        <div
-            class="container w-full mt-10 lg:mt-20 flex flex-wrap items-center justify-between gap-6 child:text-sm child:gap-y-1 child:cursor-pointer">
-            <!-- item -->
-            <span class="flex-col items-center justify-center hidden md:flex">
-                <img class="w-14 h-14" src="./images/svg/1.svg " alt="">
-                <p class="text-gray-500 dark:text-gray-300">امکان تحویل اکسپرس</p>
-            </span>
-            <span class="flex flex-col items-center justify-center">
-                <img class="w-14 h-14" src="./images/svg/2.svg" alt="">
-                <p class="text-gray-500 dark:text-gray-300">ضمانت اصل بودن کالا</p>
-            </span>
-            <span class="flex flex-col items-center justify-center">
-                <img class="w-14 h-14" src="./images/svg/3.svg" alt="">
-                <p class="text-gray-500 dark:text-gray-300">ضمانت بازگشت کالا</p>
-            </span>
-            <span class="flex flex-col items-center justify-center">
-                <img class="w-14 h-14" src="./images/svg/4.svg" alt="">
-                <p class="text-gray-500 dark:text-gray-300">پشتیبانی 24 ساعته</p>
-            </span>
-            <span class="flex flex-col items-center justify-center">
-                <img class="w-14 h-14" src="./images/svg/5.svg" alt="">
-                <p class="text-gray-500 dark:text-gray-300">امکان پرداخت در محل</p>
-            </span>
-        </div>
+        <!-- TRUST -->
+        <section class="home-section" style="padding-top: 0;">
+            <div class="home-shell">
+                <div class="home-trust">
+                    <div class="home-trust__item home-reveal">
+                        <span class="home-trust__icon" aria-hidden="true">
+                            <svg><use href="#rocket"></use></svg>
+                        </span>
+                        <div>
+                            <h3>ارسال منظم سفارش‌ها</h3>
+                            <p>پیگیری وضعیت سفارش از داشبورد کاربری</p>
+                        </div>
+                    </div>
+                    <div class="home-trust__item home-reveal">
+                        <span class="home-trust__icon" aria-hidden="true">
+                            <svg><use href="#check-badge"></use></svg>
+                        </span>
+                        <div>
+                            <h3>تأکید روی اصالت کالا</h3>
+                            <p>محصولات از کاتالوگ واقعی فروشگاه نمایش داده می‌شوند</p>
+                        </div>
+                    </div>
+                    <div class="home-trust__item home-reveal">
+                        <span class="home-trust__icon" aria-hidden="true">
+                            <svg><use href="#arrows-up-down"></use></svg>
+                        </span>
+                        <div>
+                            <h3>بازگشت مطابق سیاست فروشگاه</h3>
+                            <p>هماهنگی پشتیبانی برای موارد مشمول شرایط</p>
+                        </div>
+                    </div>
+                    <div class="home-trust__item home-reveal">
+                        <span class="home-trust__icon" aria-hidden="true">
+                            <svg><use href="#phone"></use></svg>
+                        </span>
+                        <div>
+                            <h3>پشتیبانی فروشگاهی</h3>
+                            <p>از صفحه تماس با ما در دسترس است</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
-    
-    <!-- Footer -->
-<?php  include('footer.php'); ?>
 
-    <!-- Overlay -->
+    <?php include('footer.php'); ?>
+
     <div class="overlay"></div>
     <div class="search-overlay"></div>
 
-<!-- Swiper CSS و JS از CDN -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css" />
-<script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
-
-<!-- اسکریپت‌های خودت -->
-<script src="./scripts/app.js"></script>
-<script src="./scripts/slider.js"></script>
-<script src="./scripts/timer.js"></script>
+    <script src="./scripts/app.js"></script>
+    <script src="./scripts/home.js"></script>
 </body>
 
 </html>

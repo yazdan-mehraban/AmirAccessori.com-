@@ -3,6 +3,66 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/bootstrap.php';
 
+// Add to cart (AJAX) — same logic as sell.php, JSON response for live header cart.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cart_add'])) {
+    header('Content-Type: application/json; charset=utf-8');
+    if (!store_is_logged_in()) {
+        echo json_encode([
+            'ok' => false,
+            'error' => 'login',
+            'message' => 'برای افزودن به سبد خرید ابتدا وارد شوید.',
+            'needs_option' => false,
+            'count' => 0,
+            'payable' => 0,
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    if (!store_csrf_verify($_POST['csrf_token'] ?? null)) {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'error' => 'csrf', 'message' => 'درخواست نامعتبر است.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $result = store_cart_add_item(
+        $db,
+        store_user_id(),
+        (int) ($_POST['product_id'] ?? 0),
+        (string) ($_POST['type'] ?? ''),
+        (int) ($_POST['tedad'] ?? 1),
+        trim((string) ($_POST['choice'] ?? ''))
+    );
+    echo json_encode($result, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// Wishlist toggle (AJAX) — no full page reload / scroll loss.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['favorite_toggle'])) {
+    header('Content-Type: application/json; charset=utf-8');
+    if (!store_is_logged_in()) {
+        echo json_encode([
+            'ok' => false,
+            'error' => 'login',
+            'favorited' => false,
+            'message' => 'برای افزودن به علاقه‌مندی‌ها ابتدا وارد شوید.',
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    if (!store_csrf_verify($_POST['csrf_token'] ?? null)) {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'error' => 'csrf', 'favorited' => false, 'message' => 'درخواست نامعتبر است.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $result = store_favorite_toggle(
+        $db,
+        store_user_id(),
+        (int) ($_POST['product_id'] ?? 0),
+        (string) ($_POST['type'] ?? '')
+    );
+    echo json_encode($result, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 // Cart quantity: prefer POST adjust (±1) with CSRF; keep legacy GET absolute set.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cart_action'])) {
     header('Content-Type: application/json; charset=utf-8');

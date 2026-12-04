@@ -221,10 +221,11 @@ function product_render_option_ui($table, $listRaw) {
     $requiredAttr = '1';
 
     if (count($options) === 0) {
+        // Backend already allows empty choice when no options exist — do not block Add to Cart in JS.
         return '
-        <div class="flex flex-col gap-y-3 product-option-wrap" data-option-kind="'.$kind.'" data-option-required="'.$requiredAttr.'">
+        <div class="flex flex-col gap-y-3 product-option-wrap" data-option-kind="'.$kind.'" data-option-required="0">
             <h1 class="font-DanaDemiBold text-lg dark:text-gray-200 option-title">'.$meta['title_prefix'].'</h1>
-            <p class="text-sm text-red-500">گزینه‌ای برای این محصول ثبت نشده است. با پشتیبانی تماس بگیرید.</p>
+            <p class="text-sm text-amber-600">گزینه مشخصی برای این محصول ثبت نشده؛ می‌توانید مستقیم به سبد اضافه کنید.</p>
             <p id="option-error" class="hidden text-sm text-red-500"></p>
             <input type="hidden" name="choice" id="selectedChoice" value="">
         </div>

@@ -16,6 +16,29 @@ if (!isset($total_final) || !isset($total_price) || !isset($total_takhfif)) {
 <script>
 window.STORE_CSRF = <?= json_encode(store_csrf_token(), JSON_UNESCAPED_UNICODE) ?>;
 window.storeCartBusy = false;
+window.storeFavBusy = false;
+
+function storeRefreshCartUi() {
+    if (typeof shopMain === 'function') {
+        try { shopMain(); } catch (e) {}
+    }
+    if (typeof shopCardServer === 'function') {
+        try { shopCardServer(); } catch (e) {}
+    }
+}
+
+function storeNotify(message, icon) {
+    if (typeof showAlert === 'function') {
+        showAlert(icon === 'error' ? 'خطا' : (icon === 'warning' ? 'توجه' : 'موفق'), message, icon || 'success');
+        return;
+    }
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({ icon: icon || 'success', title: message, confirmButtonText: 'باشه' });
+        return;
+    }
+    alert(message);
+}
+
 function storeAdjustCart(sabadId, action, onDone) {
     if (window.storeCartBusy) return;
     window.storeCartBusy = true;
@@ -31,17 +54,120 @@ function storeAdjustCart(sabadId, action, onDone) {
     }).then(function (r) { return r.json(); }).then(function (data) {
         window.storeCartBusy = false;
         if (typeof onDone === 'function') onDone(data);
-        if (typeof shopMain === 'function') {
-            try { shopMain(); } catch (e) {}
-        }
-        if (typeof shopCardServer === 'function') {
-            try { shopCardServer(); } catch (e) {}
-        }
+        storeRefreshCartUi();
     }).catch(function () {
         window.storeCartBusy = false;
     });
 }
+
+function storeAddToCart(opts, onDone) {
+    opts = opts || {};
+    if (window.storeCartBusy) return;
+    window.storeCartBusy = true;
+    var body = new URLSearchParams();
+    body.set('cart_add', '1');
+    body.set('product_id', String(opts.productId || ''));
+    body.set('type', String(opts.type || ''));
+    body.set('tedad', String(opts.tedad || 1));
+    body.set('choice', String(opts.choice || ''));
+    body.set('csrf_token', window.STORE_CSRF || '');
+    fetch('ajax.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+        body: body.toString(),
+        credentials: 'same-origin'
+    }).then(function (r) { return r.json(); }).then(function (data) {
+        window.storeCartBusy = false;
+        if (!data || !data.ok) {
+            if (data && data.error === 'login') {
+                window.location.href = 'login.php';
+                return;
+            }
+            if (data && data.needs_option) {
+                var detailUrl = 'product-details.php?id=' + encodeURIComponent(opts.productId || '') +
+                    '&type=' + encodeURIComponent(opts.type || '');
+                storeNotify(data.message || 'لطفاً گزینه محصول را انتخاب کنید', 'warning');
+                setTimeout(function () { window.location.href = detailUrl; }, 700);
+                return;
+            }
+            storeNotify((data && data.message) || 'افزودن به سبد خرید ناموفق بود.', 'error');
+            if (typeof onDone === 'function') onDone(data);
+            return;
+        }
+        storeRefreshCartUi();
+        storeNotify(data.message || 'محصول به سبد خرید اضافه شد.', 'success');
+        if (typeof onDone === 'function') onDone(data);
+    }).catch(function () {
+        window.storeCartBusy = false;
+        storeNotify('ارتباط با سرور برقرار نشد.', 'error');
+        if (typeof onDone === 'function') onDone({ ok: false });
+    });
+}
+
+function storeToggleFavorite(btn) {
+    if (!btn || window.storeFavBusy) return;
+    window.storeFavBusy = true;
+    var productId = btn.getAttribute('data-product-id') || '';
+    var type = btn.getAttribute('data-type') || '';
+    var prevFavorited = btn.getAttribute('data-favorited') === '1';
+    // Optimistic UI
+    btn.setAttribute('data-favorited', prevFavorited ? '0' : '1');
+    btn.classList.toggle('redheart', !prevFavorited);
+    btn.style.backgroundColor = !prevFavorited ? 'red' : '';
+
+    var body = new URLSearchParams();
+    body.set('favorite_toggle', '1');
+    body.set('product_id', productId);
+    body.set('type', type);
+    body.set('csrf_token', window.STORE_CSRF || '');
+    fetch('ajax.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+        body: body.toString(),
+        credentials: 'same-origin'
+    }).then(function (r) { return r.json(); }).then(function (data) {
+        window.storeFavBusy = false;
+        if (!data || !data.ok) {
+            btn.setAttribute('data-favorited', prevFavorited ? '1' : '0');
+            btn.classList.toggle('redheart', prevFavorited);
+            btn.style.backgroundColor = prevFavorited ? 'red' : '';
+            if (data && data.error === 'login') {
+                storeNotify(data.message || 'ابتدا وارد شوید.', 'warning');
+                return;
+            }
+            storeNotify((data && data.message) || 'عملیات علاقه‌مندی ناموفق بود.', 'error');
+            return;
+        }
+        btn.setAttribute('data-favorited', data.favorited ? '1' : '0');
+        btn.classList.toggle('redheart', !!data.favorited);
+        btn.style.backgroundColor = data.favorited ? 'red' : '';
+    }).catch(function () {
+        window.storeFavBusy = false;
+        btn.setAttribute('data-favorited', prevFavorited ? '1' : '0');
+        btn.classList.toggle('redheart', prevFavorited);
+        btn.style.backgroundColor = prevFavorited ? 'red' : '';
+        storeNotify('ارتباط با سرور برقرار نشد.', 'error');
+    });
+}
+
 document.addEventListener('click', function (event) {
+    var favBtn = event.target.closest('[data-fav-toggle]');
+    if (favBtn) {
+        event.preventDefault();
+        storeToggleFavorite(favBtn);
+        return;
+    }
+    var addBtn = event.target.closest('[data-add-cart]');
+    if (addBtn) {
+        event.preventDefault();
+        storeAddToCart({
+            productId: addBtn.getAttribute('data-product-id'),
+            type: addBtn.getAttribute('data-type'),
+            tedad: addBtn.getAttribute('data-tedad') || '1',
+            choice: addBtn.getAttribute('data-choice') || ''
+        });
+        return;
+    }
     var inc = event.target.closest('[data-cart-inc]');
     var dec = event.target.closest('[data-cart-dec]');
     if (inc) {

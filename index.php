@@ -82,6 +82,7 @@ $homeCategories = [
     <title>امیر اکسسوری | فروشگاه تخصصی پاد و ویپ</title>
     <meta name="description" content="امیر اکسسوری — فروشگاه تخصصی پاد سیستم، ویپ، سالت و لوازم جانبی با تمرکز روی کیفیت و تجربه خرید مدرن.">
     <link rel="stylesheet" href="./styles/app.css">
+    <link rel="stylesheet" href="./styles/site.css">
     <link rel="stylesheet" href="./styles/home.css">
     <link rel="stylesheet" href="./swiper/swiper.css">
     <link rel="preload" as="image" href="./images/home/home-hero.jpg">

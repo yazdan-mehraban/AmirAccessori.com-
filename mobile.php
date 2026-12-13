@@ -19,8 +19,7 @@ if($page=='index.php'){
 ?>
         <div class="flex justify-center lg:hidden">
             <!-- Top Navbar -->
-            <nav
-                class="absolute top-0 inset-x-0 w-full h-16 px-4 shadow-sm dark:bg-gray-800 flex items-center justify-between">
+            <nav class="site-mobile-top">
                 <!-- Menu -->
                 <button class="open-menu-mobile flex-center p-2 app-border rounded-full">
                     <svg class=" size-6">

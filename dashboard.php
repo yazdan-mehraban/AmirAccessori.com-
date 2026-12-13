@@ -17,6 +17,7 @@ $date = jdate('Y/m/d');
     <title>امیراکسسوری
     </title>
     <link rel="stylesheet" href="./styles/app.css">
+    <link rel="stylesheet" href="./styles/site.css">
     <!-- link -->
     <link rel="stylesheet" href="./swiper/swiper.css">
     <!-- ==========================  DARK MODE SCRIPT ============================= -->

@@ -54,3 +54,14 @@ The storefront depends on the category-as-table model via the `miz` column.
 6. Verify product counts and image filenames under `images/products/`.
 
 No destructive table drops are required for the redesigned admin panel.
+
+## Product-only legacy import (safe)
+
+When the dump must **not** overwrite local users/orders/admin, use the staged product migrator instead of a full import:
+
+1. Backup local DB (`mysqldump amiraccessori`).
+2. Sanitize newer MariaDB collations if needed (see `DataBase/amiracce_amirshop_sanitized.sql`).
+3. Import dump into a staging database (e.g. `amiracce_legacy_stage`).
+4. Run `C:\xampp\php\php.exe scripts\migrate_legacy_products.php` (supports `--dry-run`).
+5. Review `storage/backups/legacy_product_image_report.md` and copy missing files into `images/products/`.
+6. Full write-up: `storage/backups/LEGACY_PRODUCT_MIGRATION_REPORT.md`.

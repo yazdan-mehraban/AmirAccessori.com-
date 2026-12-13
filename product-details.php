@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once __DIR__ . '/includes/bootstrap.php';
 // بررسی وجود پارامترها
 if (!isset($_GET['id']) || !isset($_GET['type'])) {
@@ -77,6 +77,7 @@ $option_error = isset($_GET['option_error']) ? trim($_GET['option_error']) : '';
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>جزئیات محصول | امیر اکسسوری</title>
     <link rel="stylesheet" href="./styles/app.css">
+    <link rel="stylesheet" href="./styles/site.css">
     <!-- link -->
     <link rel="stylesheet" href="./swiper/swiper.css">
     <!-- ==========================  DARK MODE SCRIPT ============================= -->

@@ -24,6 +24,7 @@ if (isset($_GET['del'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>امیراکسسوری</title>
     <link rel="stylesheet" href="./styles/app.css">
+    <link rel="stylesheet" href="./styles/site.css">
     <!-- link -->
     <link rel="stylesheet" href="./swiper/swiper.css">
     <!-- ==========================  DARK MODE SCRIPT ============================= -->

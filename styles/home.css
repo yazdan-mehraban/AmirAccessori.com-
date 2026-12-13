@@ -1,111 +1,30 @@
 /* =========================================================
-   AmirAccessori — Homepage-only design system
-   Scoped under body.home-page so other routes stay untouched.
+   AmirAccessori — Homepage-only sections
+   Global tokens / header / footer / background live in site.css.
    ========================================================= */
 
 .home-page {
-  --home-ink: #070b10;
-  --home-surface: #0f141c;
-  --home-panel: #161d28;
-  --home-line: rgba(255, 255, 255, 0.08);
-  --home-text: #f3f6fb;
-  --home-muted: #9aa6b8;
-  --home-accent: #3b82f6;
-  --home-accent-2: #60a5fa;
-  --home-glow: rgba(59, 130, 246, 0.28);
-  --home-radius: 1.35rem;
-  --home-radius-sm: 0.9rem;
-  --home-space: clamp(1rem, 2.4vw, 2rem);
-  --home-max: 72rem;
-  --home-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  background:
-    radial-gradient(1200px 500px at 85% -10%, rgba(59, 130, 246, 0.16), transparent 55%),
-    radial-gradient(900px 420px at 10% 20%, rgba(96, 165, 250, 0.08), transparent 50%),
-    var(--home-ink);
+  --home-ink: var(--site-ink);
+  --home-surface: var(--site-surface);
+  --home-panel: var(--site-panel);
+  --home-line: var(--site-line);
+  --home-text: var(--site-text);
+  --home-muted: var(--site-muted);
+  --home-accent: var(--site-accent);
+  --home-accent-2: var(--site-accent-2);
+  --home-glow: var(--site-glow);
+  --home-radius: var(--site-radius);
+  --home-radius-sm: var(--site-radius-sm);
+  --home-space: var(--site-space);
+  --home-max: var(--site-max);
+  --home-ease: var(--site-ease);
   color: var(--home-text);
   font-family: Dana, "Dana Medium", Tahoma, sans-serif;
-}
-
-html:not(.dark) .home-page {
-  --home-ink: #f5f7fb;
-  --home-surface: #ffffff;
-  --home-panel: #ffffff;
-  --home-line: rgba(15, 23, 42, 0.08);
-  --home-text: #0f172a;
-  --home-muted: #64748b;
-  --home-glow: rgba(37, 99, 235, 0.18);
-  background:
-    radial-gradient(1000px 480px at 90% -15%, rgba(59, 130, 246, 0.12), transparent 55%),
-    linear-gradient(180deg, #eef2f8 0%, #f7f9fc 40%, #f5f7fb 100%);
 }
 
 .home-page .home-shell {
   width: min(100% - 2rem, var(--home-max));
   margin-inline: auto;
-}
-
-/* ---- Header refinements (homepage only) ----
-   Root cause of the oval look was border-radius: 999px on .header > .container.
-   Desktop header is a clean full-width bar; no pill/capsule chrome. */
-.home-page .header {
-  position: relative;
-  z-index: 40;
-}
-
-.home-page .header > .container {
-  margin-top: 0;
-  padding: 1rem 0 0.85rem;
-  border-radius: 0;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--home-line);
-  backdrop-filter: none;
-  box-shadow: none;
-  width: min(100% - 2rem, var(--home-max));
-  margin-inline: auto;
-}
-
-.home-page .header > .container.mt-5 {
-  margin-top: 0.75rem;
-}
-
-.home-page .header a.flex.flex-col.text-center {
-  margin-left: 0 !important;
-  align-items: flex-start;
-  text-align: right;
-}
-
-.home-page .header a.flex.flex-col.text-center > span {
-  font-size: clamp(1.45rem, 1.9vw, 1.85rem);
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-
-.home-page .header a.flex.flex-col.text-center > p {
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--home-muted) !important;
-  margin-top: 0.15rem;
-}
-
-/* Desktop topbar: keep search / logo / actions on one balanced row */
-@media (min-width: 1024px) {
-  .home-page .header > .container.hidden.lg\:flex {
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-  }
-
-  .home-page .header > .container > .flex-between {
-    align-items: center;
-    gap: 1.25rem;
-  }
-
-  .home-page .header > .container > .flex-between > .flex.items-center.gap-x-3 {
-    flex-shrink: 0;
-    gap: 0.65rem;
-  }
 }
 
 /* ---- Hero ---- */
@@ -600,18 +519,6 @@ html:not(.dark) .home-page .home-editorial__shade {
   line-height: 1.7;
 }
 
-/* ---- Footer refinements (homepage only) ---- */
-.home-page footer.md\:container {
-  margin-top: 2rem;
-}
-
-.home-page footer .relative.w-full.bg-gray-900,
-.home-page footer .relative.w-full {
-  border-radius: 1.75rem !important;
-  border: 1px solid var(--home-line);
-  background: var(--home-surface) !important;
-}
-
 /* ---- Reveal motion ---- */
 .home-reveal {
   opacity: 0;
@@ -659,13 +566,6 @@ html:not(.dark) .home-page .home-editorial__shade {
 }
 
 @media (max-width: 640px) {
-  .home-page .header > .container {
-    border-radius: 0;
-    margin-top: 0.35rem;
-    padding-top: 0.65rem;
-    padding-bottom: 0.65rem;
-  }
-
   .home-hero {
     min-height: 78vh;
   }

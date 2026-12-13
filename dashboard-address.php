@@ -56,6 +56,7 @@ $showForm = isset($_GET['new']);
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>آدرس‌های من | امیر اکسسوری</title>
     <link rel="stylesheet" href="./styles/app.css">
+    <link rel="stylesheet" href="./styles/site.css">
     <link rel="stylesheet" href="./swiper/swiper.css">
     <script>
         if (localStorage.theme === "dark" || (!("theme" in localStorage) && window.matchMedia("(prefers-color-scheme: dark)").matches)) {

@@ -298,7 +298,7 @@ document.addEventListener('click', function (event) {
                 </div>
             </div>
             <!-- NAVBAR -->
-            <div class="relative flex-between h-16 bg-gray-900 dark:bg-gray-800 rounded-full text-gray-200 px-10">
+            <div class="site-nav">
                 <!-- MENU -->
                 <ul class="flex items-center gap-x-8">
                     <li class="menu-item">

@@ -25,7 +25,8 @@ $productTables = [
     'juice_products', 'coil_products', 'podmod_products', 'podekbar_products',
 ];
 
-echo "Database: " . (store_env('DB_NAME', '?') ?? '?') . " @ " . (store_env('DB_HOST', '?') ?? '?') . "\n";
+$cfg = store_db_settings();
+echo "Database: {$cfg['name']} @ {$cfg['host']} (user: {$cfg['user']})\n";
 echo "Charset: " . mysqli_character_set_name($db) . "\n";
 echo "Server: " . mysqli_get_server_info($db) . "\n\n";
 
@@ -59,7 +60,7 @@ if ($uc) {
 if (in_array('pass', $usersCols, true)) {
     echo "OK: users.pass column (app expectation).\n";
 } elseif (in_array('password', $usersCols, true)) {
-    echo "WARN: users.password only — app expects `pass`. Add/rename column before signup/login works with new code paths.\n";
+    echo "WARN: users.password only — store_ensure_schema should add `pass` on first request (cPanel user needs ALTER privilege).\n";
 } else {
     echo "WARN: users table missing both pass and password columns.\n";
 }
@@ -87,7 +88,7 @@ if ($sellMissing !== []) {
 if (in_array('sell_date', $sellPresent, true)) {
     echo "OK: sell.sell_date column (app expectation).\n";
 } elseif (in_array('date', $sellPresent, true)) {
-    echo "WARN: sell.date only — app writes sell_date. Rename/add column on production before orders/checkout (manual ALTER with backup).\n";
+    echo "WARN: sell.date only — first web request or scripts/_schema_check.php should add sell_date via store_ensure_schema (needs ALTER privilege on cPanel).\n";
 }
 
 $sabadPresent = [];

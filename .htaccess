@@ -8,3 +8,13 @@
         Deny from all
     </IfModule>
 </FilesMatch>
+
+# Deny direct HTTP access to PHP bootstrap, scripts, dumps, and logs (cPanel public_html).
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^includes/ - [F,L]
+    RewriteRule ^admin/includes/ - [F,L]
+    RewriteRule ^scripts/_ - [F,L]
+    RewriteRule ^DataBase/ - [F,L]
+    RewriteRule ^storage/ - [F,L]
+</IfModule>

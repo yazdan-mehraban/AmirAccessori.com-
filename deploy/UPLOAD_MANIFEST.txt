@@ -1,0 +1,28 @@
+AmirAccessori — upload to cPanel public_html (keep directory structure)
+
+INCLUDE:
+  index.php, shop.php, product-details.php, checkout.php, payment*.php, dashboard*.php
+  login.php, signin.php, confirm-code.php, ajax.php, ajaxShopCard.php, sell.php
+  admin/ (entire)
+  includes/ (entire)
+  images/ (entire — product photos required)
+  styles/, scripts/, swiper/
+  product_options.php, jdf.php, header.php, footer.php, mobile.php, icons.php, sidemenu.php
+  .htaccess
+  env.example OR deploy/env.production.template (for creating .env on server)
+
+EXCLUDE (do not upload):
+  .git/
+  .env, .env.local from your machine
+  node_modules/
+  DataBase/
+  storage/backups/
+  storage/*.log
+  scripts/_*.php (optional; keep scripts/ if you want server CLI tests)
+  v-5.zip, *.sql outside deploy/database/
+
+INCLUDED IN deploy/amiraccessori-deploy.zip (edit after extract):
+  .env  — placeholder values CHANGE_ME_* ; set real DB credentials + STORE_APP_SECRET
+
+DATABASE:
+  Import deploy/database/amiraccessori_production.sql via phpMyAdmin into your cPanel database.

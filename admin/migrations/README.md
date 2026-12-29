@@ -1,5 +1,7 @@
 # Admin database migrations
 
+**Primary deployment guide (cPanel):** `deploy/DEPLOY_CPANEL.md` — includes full SQL export in `deploy/database/amiraccessori_production.sql`.
+
 ## Rules
 
 - Run only against a **local** MySQL copy (XAMPP).
@@ -33,7 +35,9 @@ Or run `admin/migrations/002_ecommerce_foundation.sql` on **local** MySQL only (
 - **Single connection:** `includes/db.php` (admin loads the same file via `admin/includes/db.php`).
 - **Secrets:** set `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_CHARSET=utf8mb4`, and `APP_TIMEZONE=Asia/Tehran` in a **`.env`** file on the server (copy from `.env.example` or `env.example`). Never commit `.env`.
 - **Local XAMPP:** use `.env` or `.env.local` with `DB_NAME=amiraccessori`, `DB_USER=root`, empty password — or omit `.env` to use those defaults.
-- **Production (Hostiran):** create `.env` on the host with the panel’s MySQL database name, user, and password (`DB_HOST` is usually `localhost` on shared hosting).
+- **Production (cPanel):** create `.env` on the host with the panel’s MySQL database name, user, and password (`DB_HOST` is usually `localhost` on shared hosting). Without `.env`, the app defaults to local XAMPP names (`amiraccessori` / `root`) and the storefront will show **«سرویس موقتاً در دسترس نیست»** (HTTP 503).
+- **PHP:** 7.4+ with `mysqli` (8.0+ recommended). If the host runs PHP 7.4, deploy includes `env.php` polyfills for string helpers.
+- **Legacy production schema:** hosted dumps may use `users.password` (app expects `pass`) and `sell.date` (app expects `sell_date`). First web request runs additive `store_ensure_schema()` to add `pass` / `sell_date` and ecommerce columns without dropping data.
 - **Verify (read-only):** `C:\xampp\php\php.exe scripts/_db_verify.php`
 - Project `.htaccess` denies HTTP access to `.env` files when Apache serves the repo root.
 

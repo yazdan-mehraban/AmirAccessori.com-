@@ -8,7 +8,7 @@
   <title>امیراکسسوری</title>
   <link rel="stylesheet" href="./styles/app.css">
     <link rel="stylesheet" href="./styles/site.css">
-  <link rel="stylesheet" href="../node_modules/swiper/swiper-bundle.css">
+  <link rel="stylesheet" href="./swiper/swiper.css">
   <!-- ==========================  DARK MODE SCRIPT ============================= -->
   <script type="text/javascript">
     if (

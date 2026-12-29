@@ -1,4 +1,6 @@
 ﻿storage/*.log
+storage/audit.env
 .env
 .env.local
 .env.production
+deploy/amiraccessori-deploy.zip

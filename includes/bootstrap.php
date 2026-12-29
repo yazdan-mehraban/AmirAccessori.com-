@@ -25,5 +25,9 @@ require_once __DIR__ . '/cart.php';
 require_once __DIR__ . '/favorites.php';
 require_once __DIR__ . '/orders.php';
 
-store_ensure_schema($db);
+try {
+    store_ensure_schema($db);
+} catch (Throwable $e) {
+    error_log('[AmirAccessori] store_ensure_schema aborted: ' . $e->getMessage());
+}
 store_bootstrap_auth($db);

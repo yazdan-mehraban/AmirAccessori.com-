@@ -41,9 +41,12 @@ function store_create_order_from_cart(
         mysqli_stmt_execute($del);
         mysqli_stmt_close($del);
 
+        $sellDateCol = store_sell_date_column($db);
         $insert = mysqli_prepare(
             $db,
-            'INSERT INTO sell (order_code, user_id, product_id, miz, address_id, tedad, unit_price, line_total, post, shipping_cost, vazeyat, sell_date, choice)
+            'INSERT INTO sell (order_code, user_id, product_id, miz, address_id, tedad, unit_price, line_total, post, shipping_cost, vazeyat, `'
+            . $sellDateCol
+            . '`, choice)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
 

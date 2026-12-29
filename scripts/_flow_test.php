@@ -45,7 +45,13 @@ mysqli_stmt_close($insert);
 
 $cart = store_cart_totals($db, $userId);
 assert_true($cart['count'] >= 1, 'cart has items after add (count=' . $cart['count'] . ')');
-assert_true((string) $cart['items'][0]['choice'] !== '', 'choice persisted on cart item');
+$listRaw = (string) ($product['list'] ?? '');
+$optionList = product_parse_option_list($listRaw);
+if (product_requires_option($table) && count($optionList) > 0) {
+    assert_true((string) $cart['items'][0]['choice'] !== '', 'choice persisted on cart item');
+} else {
+    echo "OK  choice column skipped (no configured product options in catalog data)\n";
+}
 
 $sabadId = (int) $cart['items'][0]['sabad_id'];
 assert_true(store_cart_adjust_qty($db, $userId, $sabadId, 1), 'cart +1');

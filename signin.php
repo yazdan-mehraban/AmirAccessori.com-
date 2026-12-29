@@ -25,7 +25,8 @@ if (isset($_POST['namefull'])) {
         if (mysqli_fetch_assoc($chkRes)) {
             $error = 'شخص دیگری قبلا با این شماره تلفن ثبت نام کرده است. لطفا با شماره تلفن دیگر امتحان کنید.';
         } else {
-            $ins = mysqli_prepare($db, 'INSERT INTO users (`name`,`email`,`pass`,`phonenumber`,`date`) VALUES (?,?,?,?,?)');
+            $passCol = store_users_pass_column();
+            $ins = mysqli_prepare($db, "INSERT INTO users (`name`,`email`,`{$passCol}`,`phonenumber`,`date`) VALUES (?,?,?,?,?)");
             mysqli_stmt_bind_param($ins, 'ssiss', $namefull, $email, $pass, $phone, $date);
             mysqli_stmt_execute($ins);
             mysqli_stmt_close($ins);
@@ -48,7 +49,7 @@ if (isset($_POST['namefull'])) {
   <title>امیراکسسوری</title>
   <link rel="stylesheet" href="./styles/app.css">
     <link rel="stylesheet" href="./styles/site.css">
-  <link rel="stylesheet" href="../node_modules/swiper/swiper-bundle.css">
+  <link rel="stylesheet" href="./swiper/swiper.css">
   <!-- ==========================  DARK MODE SCRIPT ============================= -->
   <script type="text/javascript">
     if (

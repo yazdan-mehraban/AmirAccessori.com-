@@ -9,7 +9,8 @@ if (session_status() !== PHP_SESSION_ACTIVE && !headers_sent()) {
     session_start();
 }
 
-date_default_timezone_set('Asia/Tehran');
+require_once dirname(__DIR__, 2) . '/includes/env.php';
+date_default_timezone_set(store_env('APP_TIMEZONE', 'Asia/Tehran') ?? 'Asia/Tehran');
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/categories.php';

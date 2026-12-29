@@ -28,9 +28,18 @@ C:\xampp\php\php.exe scripts/_schema_check.php
 
 Or run `admin/migrations/002_ecommerce_foundation.sql` on **local** MySQL only (MariaDB 10.3.3+ for `IF NOT EXISTS` on columns).
 
+### Environment-based database config
+
+- **Single connection:** `includes/db.php` (admin loads the same file via `admin/includes/db.php`).
+- **Secrets:** set `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_CHARSET=utf8mb4`, and `APP_TIMEZONE=Asia/Tehran` in a **`.env`** file on the server (copy from `.env.example` or `env.example`). Never commit `.env`.
+- **Local XAMPP:** use `.env` or `.env.local` with `DB_NAME=amiraccessori`, `DB_USER=root`, empty password — or omit `.env` to use those defaults.
+- **Production (Hostiran):** create `.env` on the host with the panel’s MySQL database name, user, and password (`DB_HOST` is usually `localhost` on shared hosting).
+- **Verify (read-only):** `C:\xampp\php\php.exe scripts/_db_verify.php`
+- Project `.htaccess` denies HTTP access to `.env` files when Apache serves the repo root.
+
 ### Pre-deploy checklist (mandatory)
 
-1. Work against a **local** DB copy only — never point `includes/db.php` or `admin/includes/db.php` at production while developing.
+1. Work against a **local** DB copy only — use local `.env`; do not put production `DB_PASSWORD` in Git or in PHP source files.
 2. Import a fresh production dump into local `amiraccessori` if you need realistic data.
 3. Run `scripts/_schema_check.php` (or migration `001` + `002`) and confirm `stock`, `order_code`, `unit_price`, `line_total`, `shipping_cost`, `choice`, and `payment_transactions` exist.
 4. Confirm product images exist under `images/products/`.
@@ -50,7 +59,7 @@ The storefront depends on the category-as-table model via the `miz` column.
 2. Create/use local DB `amiraccessori`.
 3. Import the dump into the local DB.
 4. Run `001_price_audit_log.sql` (optional but recommended).
-5. Point `admin/includes/db.php` and root `test.php` at the local copy only.
+5. Point local `.env` at the imported copy (`DB_NAME=amiraccessori`); both storefront and admin use `includes/db.php`.
 6. Verify product counts and image filenames under `images/products/`.
 
 No destructive table drops are required for the redesigned admin panel.

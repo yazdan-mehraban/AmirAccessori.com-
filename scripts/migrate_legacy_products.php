@@ -16,11 +16,13 @@ declare(strict_types=1);
 
 $dryRun = in_array('--dry-run', $argv ?? [], true);
 
-$srcHost = 'localhost';
-$srcUser = 'root';
-$srcPass = '';
-$srcDb = 'amiracce_legacy_stage';
-$dstDb = 'amiraccessori';
+require_once dirname(__DIR__) . '/includes/env.php';
+
+$srcHost = store_env('DB_HOST', 'localhost') ?? 'localhost';
+$srcUser = store_env('DB_USER', 'root') ?? 'root';
+$srcPass = store_env('DB_PASSWORD', '') ?? '';
+$srcDb = store_env('LEGACY_STAGE_DB', 'amiracce_legacy_stage') ?? 'amiracce_legacy_stage';
+$dstDb = store_env('DB_NAME', 'amiraccessori') ?? 'amiraccessori';
 
 $productTables = [
     'pods_products',

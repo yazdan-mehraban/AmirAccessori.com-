@@ -1,23 +1,25 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/env.php';
+
 /**
- * Local/dev configuration. Keep production credentials out of this file until deploy.
- * Switch payment/sms drivers without rewriting checkout or auth flows.
+ * App flags from environment (.env / server vars). No database credentials here.
  */
 if (!defined('STORE_APP_SECRET')) {
-    // Local-only secret for signed cookies / tokens. Replace on production deploy.
-    define('STORE_APP_SECRET', 'amiraccessori-local-dev-secret-change-me');
+    define(
+        'STORE_APP_SECRET',
+        store_env('STORE_APP_SECRET', 'amiraccessori-local-dev-secret-change-me')
+            ?? 'amiraccessori-local-dev-secret-change-me'
+    );
 }
 
 if (!defined('STORE_PAYMENT_DRIVER')) {
-    // simulated | zarinpal (future)
-    define('STORE_PAYMENT_DRIVER', 'simulated');
+    define('STORE_PAYMENT_DRIVER', store_env('STORE_PAYMENT_DRIVER', 'simulated') ?? 'simulated');
 }
 
 if (!defined('STORE_SMS_DRIVER')) {
-    // simulated | kavenegar (future)
-    define('STORE_SMS_DRIVER', 'simulated');
+    define('STORE_SMS_DRIVER', store_env('STORE_SMS_DRIVER', 'simulated') ?? 'simulated');
 }
 
 if (!defined('STORE_SMS_LOG')) {
